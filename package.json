@@ -1,0 +1,21 @@
+{
+  "name": "dht11-monitoring",
+  "version": "1.0.0",
+  "description": "**ESP32 | DHT11 | MQTT | NODE-RED**  \r RP-Kigali College — Year 4 Embedded System Development Practical Project",
+  "main": "server.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "build": "node scripts/prepare-vercel.js",
+    "vercel-build": "node scripts/prepare-vercel.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "mqtt": "^5.17.0",
+    "ws": "^8.23.2"
+  }
+}

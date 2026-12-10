@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQTT Dashboard — SMART IoT Environment Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2a5 5 0 0 1 5 5v1.1A7 7 0 0 1 19 14v4H5v-4a7 7 0 0 1 2-4.9V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v.5a8.9 8.9 0 0 1 6 0V7a3 3 0 0 0-3-3z"/></svg>
+        </div>
+        <div>
+          <strong>MQTT Monitor</strong>
+          <small>ESP32 · DHT11</small>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <button class="nav-item active" data-view="overview" type="button">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"/></svg>
+          </span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="temperature" type="button">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M15 13V5a3 3 0 1 0-6 0v8a5 5 0 1 0 6 0zm-3 6a3 3 0 0 1-1.8-5.4V5a1.8 1.8 0 1 1 3.6 0v8.6A3 3 0 0 1 12 19z"/></svg>
+          </span>
+          <span>Temperature</span>
+        </button>
+        <button class="nav-item" data-view="humidity" type="button">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3s-5.5 6.5-5.5 10.5A5.5 5.5 0 0 0 12 19a5.5 5.5 0 0 0 5.5-5.5C17.5 9.5 12 3 12 3z"/></svg>
+          </span>
+          <span>Humidity</span>
+        </button>
+        <button class="nav-item" data-view="charts" type="button">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3.5 18.5l4.5-5.5 3.5 2.8L17 9l3.5 1.2M4 20h16"/></svg>
+          </span>
+          <span>Charts</span>
+        </button>
+        <button class="nav-item" data-view="network" type="button">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 18a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-4.2-3.2a6 6 0 0 1 8.4 0l-1.4 1.4a4 4 0 0 0-5.6 0l-1.4-1.4zm-2.8-2.8a10 10 0 0 1 14 0l-1.4 1.4a8 8 0 0 0-11.2 0L5 12z"/></svg>
+          </span>
+          <span>Network</span>
+        </button>
+        <button class="nav-item" data-view="hardware" type="button">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 3h6v2h3v14H6V5h3V3zm2 2v2h2V5h-2zm-3 4v8h8V9H8z"/></svg>
+          </span>
+          <span>Hardware</span>
+        </button>
+        <button class="nav-item" data-view="records" type="button">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6V3zm2 4h5v2H8V7zm0 4h8v2H8v-2zm0 4h8v2H8v-2z"/></svg>
+          </span>
+          <span>Records</span>
+        </button>
+        <button class="nav-item" data-view="alerts" type="button">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3zm0 5v5h0V8zm0 7a1.2 1.2 0 1 1 0 2.4A1.2 1.2 0 0 1 12 15z"/></svg>
+          </span>
+          <span>Alerts</span>
+          <span class="nav-badge" id="navAlertBadge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="settings" type="button">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M19.4 13a7.7 7.7 0 0 0 .1-1 7.7 7.7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1l-.3-2.6H9.9l-.3 2.6a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0-.1 1 7.7 7.7 0 0 0 .1 1l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.6h4.2l.3-2.6a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+          </span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="side-status"><i id="sideMqttDot"></i><span>MQTT</span><strong id="sideMqttText">—</strong></div>
+        <div class="side-status"><i id="sideEspDot"></i><span>ESP32</span><strong id="sideEspText">—</strong></div>
+      </div>
+    </aside>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="menuBtn" aria-label="Open sidebar" type="button">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="brand-block">
+            <h1 id="pageTitle">Overview</h1>
+            <p class="subtitle">SMART IoT Environment Monitoring</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="live-clock" title="Kigali time">
+            <strong id="rwandaTime">--:--:--</strong>
+            <span class="clock-label">Kigali time</span>
+          </div>
+
+          <div class="notify-wrap">
+            <button class="notify-btn" id="notifyBtn" type="button" aria-label="Notifications" title="Notifications">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                <path d="M10 21a2 2 0 0 0 4 0"/>
+              </svg>
+              <span class="notify-dot" id="notifyDot" hidden></span>
+              <span class="notify-count" id="notifyCount" hidden>0</span>
+            </button>
+
+            <div class="notify-panel" id="notifyPanel" hidden>
+              <div class="notify-head">
+                <strong>Notifications</strong>
+                <div class="notify-head-actions">
+                  <button type="button" id="markReadBtn">Mark read</button>
+                  <button type="button" id="clearNotifyBtn">Clear</button>
+                  <button type="button" class="close-x" id="closeNotifyBtn" aria-label="Hide notifications">✕</button>
+                </div>
+              </div>
+              <ul class="notify-list" id="notifyList">
+                <li class="empty">No notifications</li>
+              </ul>
+            </div>
+          </div>
+
+          <label class="theme-switch" title="Change theme">
+            <input type="checkbox" id="themeToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="status-strip">
+          <span class="pill" id="mqttPill">MQTT: connecting</span>
+          <span class="pill" id="espPill">ESP32: waiting</span>
+          <span class="pill" id="updatePill">Update: —</span>
+        </section>
+
+        <!-- OVERVIEW: cards only, no graphs -->
+        <section class="view active" id="view-overview" data-title="Overview">
+          <div class="cards">
+            <article class="card">
+              <div>
+                <div class="card-label">Temperature</div>
+                <div class="card-value"><span id="tempValue">--</span> <small>C</small></div>
+                <div class="card-meta" id="tempLevel">—</div>
+              </div>
+              <div class="card-icon green">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M15 13V5a3 3 0 1 0-6 0v8a5 5 0 1 0 6 0zm-3 6a3 3 0 0 1-1.76-5.43V5a1.76 1.76 0 1 1 3.52 0v8.57A3 3 0 0 1 12 19z"/></svg>
+              </div>
+            </article>
+            <article class="card">
+              <div>
+                <div class="card-label">Humidity</div>
+                <div class="card-value"><span id="humValue">--</span> <small>%</small></div>
+                <div class="card-meta">Relative humidity</div>
+              </div>
+              <div class="card-icon lime">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.7S6.5 9.2 6.5 13.5A5.5 5.5 0 0 0 12 19a5.5 5.5 0 0 0 5.5-5.5C17.5 9.2 12 2.7 12 2.7z"/></svg>
+              </div>
+            </article>
+            <article class="card">
+              <div>
+                <div class="card-label">ESP32 Status</div>
+                <div class="card-value status-text" id="espValue">--</div>
+                <div class="card-meta" id="espMeta">DHT11 sensor device</div>
+              </div>
+              <div class="card-icon red">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 7h16v10H4V7zm2 2v6h12V9H6zm3 1h2v4H9v-4zm4 0h2v4h-2v-4z"/></svg>
+              </div>
+            </article>
+            <article class="card">
+              <div>
+                <div class="card-label">System Condition</div>
+                <div class="card-value status-text" id="condValue">--</div>
+                <div class="card-meta" id="condMeta">Wi-Fi / MQTT reported</div>
+              </div>
+              <div class="card-icon blue">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9zm1 13h-2v-2h2zm0-4h-2V7h2z"/></svg>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-temperature" data-title="Temperature" hidden>
+          <div class="panel">
+            <div class="panel-hero">
+              <div>
+                <div class="card-label">Current Temperature</div>
+                <div class="hero-value"><span id="tempValueBig">--</span> <small>°C</small></div>
+                <div class="card-meta" id="tempLevelBig">—</div>
+              </div>
+              <div class="thresholds">
+                <div><i class="t-ok"></i> Normal &lt; 30°C</div>
+                <div><i class="t-warn"></i> Warning 30–35°C</div>
+                <div><i class="t-crit"></i> Critical &gt; 35°C</div>
+              </div>
+            </div>
+            <div class="chart-card tall">
+              <div class="chart-head"><span>Temperature History</span><span>°C</span></div>
+              <canvas id="tempChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-humidity" data-title="Humidity" hidden>
+          <div class="panel">
+            <div class="panel-hero">
+              <div>
+                <div class="card-label">Current Humidity</div>
+                <div class="hero-value"><span id="humValueBig">--</span> <small>%</small></div>
+                <div class="card-meta">Relative humidity 0–100%</div>
+              </div>
+            </div>
+            <div class="chart-card tall">
+              <div class="chart-head"><span>Humidity History</span><span>%</span></div>
+              <canvas id="humChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-charts" data-title="Historical Charts" hidden>
+          <div class="charts-grid">
+            <div class="chart-card tall">
+              <div class="chart-head"><span>Temperature</span><span>°C</span></div>
+              <canvas id="tempChartFull"></canvas>
+            </div>
+            <div class="chart-card tall">
+              <div class="chart-head"><span>Humidity</span><span>%</span></div>
+              <canvas id="humChartFull"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-network" data-title="Network Monitoring" hidden>
+          <div class="net-grid">
+            <div class="net-item"><i id="wifiDot"></i><div><span>Wi-Fi</span><strong id="wifiText">unknown</strong></div></div>
+            <div class="net-item"><i id="mqttDot"></i><div><span>MQTT Broker</span><strong id="mqttText">unknown</strong></div></div>
+            <div class="net-item"><i id="espDot"></i><div><span>ESP32 Device</span><strong id="espText">unknown</strong></div></div>
+          </div>
+          <p class="hint-block">ESP32 is offline if no MQTT data arrives for 15 seconds. Broker connected does not mean ESP32 is online.</p>
+        </section>
+
+        <section class="view" id="view-hardware" data-title="Hardware Status" hidden>
+          <div class="led-row big">
+            <div class="led"><span id="ledGreen"></span><small>Green LED<br>Wi-Fi + MQTT</small></div>
+            <div class="led"><span id="ledYellow"></span><small>Yellow LED<br>Temp Warning</small></div>
+            <div class="led"><span id="ledRed"></span><small>Red LED<br>Critical Temp</small></div>
+            <div class="led"><span id="ledBuzz" class="buzz"></span><small>Buzzer<br>Temp Alarm</small></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-records" data-title="Sensor Records" hidden>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Temp</th>
+                  <th>Hum</th>
+                  <th>Wi-Fi</th>
+                  <th>MQTT</th>
+                  <th>Condition</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr><td colspan="6" class="empty">Waiting for ESP32 MQTT data…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view" id="view-alerts" data-title="Alerts & Notifications" hidden>
+          <div class="alert-banner" id="alertBannerPage" hidden>
+            <strong id="alertTitlePage">NORMAL STATUS</strong>
+            <span id="alertDetailPage"></span>
+          </div>
+          <ul class="alert-list" id="alertList">
+            <li class="empty">No alerts yet</li>
+          </ul>
+        </section>
+
+        <section class="view" id="view-settings" data-title="Settings" hidden>
+          <div class="settings-card">
+            <h3>MQTT Connection</h3>
+            <label class="field">
+              <span>MQTT WebSocket URL (phone / Vercel)</span>
+              <input id="brokerUrl" value="wss://broker.emqx.io:8084/mqtt" />
+            </label>
+            <p class="hint">
+              No username / password.<br>
+              <strong>Vercel / phone:</strong> use <code>wss://broker.emqx.io:8084/mqtt</code><br>
+              <strong>Local PC only:</strong> use <code>ws://127.0.0.1:5500/ws</code><br>
+              ESP32 TCP broker host: <code>broker.emqx.io</code> port <code>1883</code>
+            </p>
+            <button class="primary-btn" id="reconnectBtn" type="button">Reconnect</button>
+            <div class="drawer-status">
+              <div><span>Mode</span><strong id="connMode">—</strong></div>
+              <div><span>MQTT</span><strong id="drawerMqtt">—</strong></div>
+              <div><span>ESP32</span><strong id="drawerEsp">—</strong></div>
+              <div><span>Topic</span><strong>rpcollege/esp32/#</strong></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

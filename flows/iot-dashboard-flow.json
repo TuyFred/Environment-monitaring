@@ -1,0 +1,1273 @@
+[
+  {
+    "id": "tab_main",
+    "type": "tab",
+    "label": "IoT DHT11 Monitoring",
+    "disabled": false,
+    "info": "RP-Kigali College Year 4 — SMART IoT Environment Monitoring System\nESP32 | DHT11 | MQTT | NODE-RED\n\nMQTT topics: rpcollege/esp32/#\nBroker: no username/password (anonymous)"
+  },
+  {
+    "id": "mqtt_broker_cfg",
+    "type": "mqtt-broker",
+    "name": "Local MQTT Broker (No Auth)",
+    "broker": "127.0.0.1",
+    "port": "1883",
+    "clientid": "nodered-iot-dashboard",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": 60,
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closeRetain": "false",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willRetain": "false",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "ui_theme_blue",
+    "type": "ui-theme",
+    "name": "Professional Blue White",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#1565c0",
+      "bgPage": "#e8eef5",
+      "groupBg": "#ffffff",
+      "groupOutline": "#c5d0de"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "8px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "ui_base_main",
+    "type": "ui-base",
+    "name": "SMART IoT Environment Monitoring",
+    "path": "/dashboard",
+    "appIcon": "mdi-thermometer",
+    "includeClientData": true,
+    "acceptsClientData": true,
+    "showPath": true,
+    "headerContent": "page",
+    "navigationStyle": "default",
+    "titleBarStyle": "default",
+    "showReconnectNotification": true,
+    "notificationDisplayTime": 5,
+    "showDisconnectNotification": true,
+    "allowInstall": false
+  },
+  {
+    "id": "ui_page_monitor",
+    "type": "ui-page",
+    "name": "Environment Monitor",
+    "ui": "ui_base_main",
+    "path": "/monitor",
+    "icon": "mdi-view-dashboard",
+    "layout": "grid",
+    "theme": "ui_theme_blue",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": 0,
+        "cols": 12
+      },
+      {
+        "name": "Tablet",
+        "px": 768,
+        "cols": 12
+      },
+      {
+        "name": "Desktop",
+        "px": 1024,
+        "cols": 12
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": false
+  },
+  {
+    "id": "grp_header",
+    "type": "ui-group",
+    "name": "Header",
+    "page": "ui_page_monitor",
+    "width": 12,
+    "height": 1,
+    "order": 1,
+    "showTitle": false,
+    "className": "",
+    "visible": "true",
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "grp_overview",
+    "type": "ui-group",
+    "name": "System Overview",
+    "page": "ui_page_monitor",
+    "width": 12,
+    "height": 1,
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "grp_temp_gauge",
+    "type": "ui-group",
+    "name": "Temperature Monitoring",
+    "page": "ui_page_monitor",
+    "width": 6,
+    "height": 1,
+    "order": 3,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "grp_hum_gauge",
+    "type": "ui-group",
+    "name": "Humidity Monitoring",
+    "page": "ui_page_monitor",
+    "width": 6,
+    "height": 1,
+    "order": 4,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "grp_temp_chart",
+    "type": "ui-group",
+    "name": "Temperature History",
+    "page": "ui_page_monitor",
+    "width": 6,
+    "height": 1,
+    "order": 5,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "grp_hum_chart",
+    "type": "ui-group",
+    "name": "Humidity History",
+    "page": "ui_page_monitor",
+    "width": 6,
+    "height": 1,
+    "order": 6,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "grp_alerts",
+    "type": "ui-group",
+    "name": "Alerts & Notifications",
+    "page": "ui_page_monitor",
+    "width": 6,
+    "height": 1,
+    "order": 7,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "grp_network",
+    "type": "ui-group",
+    "name": "Network Monitoring",
+    "page": "ui_page_monitor",
+    "width": 6,
+    "height": 1,
+    "order": 8,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "grp_hardware",
+    "type": "ui-group",
+    "name": "Hardware Status",
+    "page": "ui_page_monitor",
+    "width": 6,
+    "height": 1,
+    "order": 9,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "grp_table",
+    "type": "ui-group",
+    "name": "Sensor Data History",
+    "page": "ui_page_monitor",
+    "width": 12,
+    "height": 1,
+    "order": 10,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "ui_header_title",
+    "type": "ui-template",
+    "group": "grp_header",
+    "name": "Dashboard Title",
+    "order": 1,
+    "width": 12,
+    "height": 2,
+    "head": "",
+    "format": "<div style=\"text-align:center;padding:16px 8px;background:linear-gradient(135deg,#0d47a1,#1565c0,#1976d2);border-radius:8px;color:#fff;\">\n  <h1 style=\"margin:0;font-size:1.55rem;font-weight:700;letter-spacing:0.5px;\">SMART IoT ENVIRONMENT MONITORING SYSTEM</h1>\n  <p style=\"margin:8px 0 0;font-size:0.95rem;opacity:0.92;\">ESP32 | DHT11 | MQTT | NODE-RED</p>\n</div>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 160,
+    "y": 60,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_card_temp",
+    "type": "ui-template",
+    "group": "grp_overview",
+    "name": "Card Temperature",
+    "order": 1,
+    "width": 3,
+    "height": 3,
+    "head": "",
+    "format": "<div style=\"padding:16px;border-left:4px solid #1565c0;background:#f7faff;border-radius:6px;min-height:100px;\">\n  <div style=\"font-size:0.8rem;color:#546e7a;text-transform:uppercase;letter-spacing:0.5px;\">Current Temperature</div>\n  <div style=\"font-size:2rem;font-weight:700;color:#1565c0;margin-top:8px;\">{{msg.payload.temperature}} °C</div>\n  <div style=\"font-size:0.85rem;color:#607d8b;margin-top:6px;\">Level: {{msg.payload.tempLevel}}</div>\n</div>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 900,
+    "y": 140,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_card_hum",
+    "type": "ui-template",
+    "group": "grp_overview",
+    "name": "Card Humidity",
+    "order": 2,
+    "width": 3,
+    "height": 3,
+    "head": "",
+    "format": "<div style=\"padding:16px;border-left:4px solid #00838f;background:#f5fcfd;border-radius:6px;min-height:100px;\">\n  <div style=\"font-size:0.8rem;color:#546e7a;text-transform:uppercase;letter-spacing:0.5px;\">Current Humidity</div>\n  <div style=\"font-size:2rem;font-weight:700;color:#00838f;margin-top:8px;\">{{msg.payload.humidity}} %</div>\n  <div style=\"font-size:0.85rem;color:#607d8b;margin-top:6px;\">Relative humidity</div>\n</div>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 900,
+    "y": 180,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_card_esp32",
+    "type": "ui-template",
+    "group": "grp_overview",
+    "name": "Card ESP32 Status",
+    "order": 3,
+    "width": 3,
+    "height": 3,
+    "head": "",
+    "format": "<div style=\"padding:16px;border-left:4px solid {{msg.payload.esp32Color}};background:#fafafa;border-radius:6px;min-height:100px;\">\n  <div style=\"font-size:0.8rem;color:#546e7a;text-transform:uppercase;letter-spacing:0.5px;\">ESP32 Connection</div>\n  <div style=\"font-size:1.6rem;font-weight:700;color:{{msg.payload.esp32Color}};margin-top:8px;\">{{msg.payload.esp32Label}}</div>\n  <div style=\"font-size:0.85rem;color:#607d8b;margin-top:6px;\">DHT11 sensor device</div>\n</div>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 900,
+    "y": 420,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_card_last",
+    "type": "ui-template",
+    "group": "grp_overview",
+    "name": "Card Kigali Time",
+    "order": 4,
+    "width": 3,
+    "height": 3,
+    "head": "",
+    "format": "<div style=\"padding:16px;border-left:4px solid #1565c0;background:#f7faff;border-radius:6px;min-height:100px;\">\n  <div style=\"font-size:0.8rem;color:#546e7a;text-transform:uppercase;letter-spacing:0.5px;\">Kigali Time</div>\n  <div style=\"font-size:1.5rem;font-weight:700;color:#1565c0;margin-top:10px;\">{{msg.payload.kigaliTime}}</div>\n  <div style=\"font-size:0.85rem;color:#607d8b;margin-top:6px;\">Last DHT11 update: {{msg.payload.displayTime}}</div>\n</div>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 900,
+    "y": 220,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_gauge_temp",
+    "type": "ui-gauge",
+    "group": "grp_temp_gauge",
+    "name": "Temperature Gauge",
+    "label": "Temperature",
+    "order": 1,
+    "value": "payload",
+    "alwaysShowMinMax": true,
+    "alwaysShowTickMarks": false,
+    "alwaysShowKey": false,
+    "alwaysShowTitle": true,
+    "alwaysShowUnit": true,
+    "alwaysShowValue": true,
+    "alwaysShowIcon": false,
+    "icon": "",
+    "width": 6,
+    "height": 5,
+    "gtype": "gauge-34",
+    "gstyle": "needle",
+    "min": 0,
+    "max": 50,
+    "segments": [
+      {
+        "from": "0",
+        "to": "30",
+        "color": "#2e7d32",
+        "textColor": null
+      },
+      {
+        "from": "30",
+        "to": "35",
+        "color": "#f9a825",
+        "textColor": null
+      },
+      {
+        "from": "35",
+        "to": "50",
+        "color": "#c62828",
+        "textColor": null
+      }
+    ],
+    "diff": false,
+    "className": "",
+    "iconCss": "",
+    "colors": [],
+    "unit": "°C",
+    "x": 900,
+    "y": 280,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_text_temp_level",
+    "type": "ui-text",
+    "group": "grp_temp_gauge",
+    "order": 2,
+    "width": 6,
+    "height": 1,
+    "name": "Temp Level Text",
+    "label": "Condition",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#111",
+    "className": "",
+    "x": 900,
+    "y": 320,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_gauge_hum",
+    "type": "ui-gauge",
+    "group": "grp_hum_gauge",
+    "name": "Humidity Gauge",
+    "label": "Humidity",
+    "order": 1,
+    "value": "payload",
+    "alwaysShowMinMax": true,
+    "alwaysShowTickMarks": false,
+    "alwaysShowKey": false,
+    "alwaysShowTitle": true,
+    "alwaysShowUnit": true,
+    "alwaysShowValue": true,
+    "alwaysShowIcon": false,
+    "icon": "",
+    "width": 6,
+    "height": 5,
+    "gtype": "gauge-34",
+    "gstyle": "needle",
+    "min": 0,
+    "max": 100,
+    "segments": [
+      {
+        "from": "0",
+        "to": "30",
+        "color": "#ef6c00",
+        "textColor": null
+      },
+      {
+        "from": "30",
+        "to": "70",
+        "color": "#2e7d32",
+        "textColor": null
+      },
+      {
+        "from": "70",
+        "to": "100",
+        "color": "#1565c0",
+        "textColor": null
+      }
+    ],
+    "diff": false,
+    "className": "",
+    "iconCss": "",
+    "colors": [],
+    "unit": "%",
+    "x": 900,
+    "y": 360,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_chart_temp",
+    "type": "ui-chart",
+    "group": "grp_temp_chart",
+    "name": "Temperature Chart",
+    "label": "Temperature (°C)",
+    "order": 1,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisProperty": "",
+    "yAxisPropertyType": "msg",
+    "ymin": "0",
+    "ymax": "50",
+    "bins": 10,
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 3,
+    "showLegend": true,
+    "removeOlder": 1,
+    "removeOlderUnit": "3600",
+    "removeOlderPoints": "120",
+    "colors": [
+      "#1565c0"
+    ],
+    "textColor": [
+      "#666"
+    ],
+    "textColorOpacity": 50,
+    "gridColor": [
+      "#e0e0e0"
+    ],
+    "gridColorOpacity": 40,
+    "width": 6,
+    "height": 5,
+    "className": "",
+    "x": 900,
+    "y": 480,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_chart_hum",
+    "type": "ui-chart",
+    "group": "grp_hum_chart",
+    "name": "Humidity Chart",
+    "label": "Humidity (%)",
+    "order": 1,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisProperty": "",
+    "yAxisPropertyType": "msg",
+    "ymin": "0",
+    "ymax": "100",
+    "bins": 10,
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 3,
+    "showLegend": true,
+    "removeOlder": 1,
+    "removeOlderUnit": "3600",
+    "removeOlderPoints": "120",
+    "colors": [
+      "#00838f"
+    ],
+    "textColor": [
+      "#666"
+    ],
+    "textColorOpacity": 50,
+    "gridColor": [
+      "#e0e0e0"
+    ],
+    "gridColorOpacity": 40,
+    "width": 6,
+    "height": 5,
+    "className": "",
+    "x": 900,
+    "y": 520,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_alert_panel",
+    "type": "ui-template",
+    "group": "grp_alerts",
+    "name": "Alert Panel",
+    "order": 1,
+    "width": 6,
+    "height": 3,
+    "head": "",
+    "format": "<div style=\"padding:16px;border-radius:8px;border:2px solid {{msg.payload.color}};background:#fff;\">\n  <div style=\"font-size:1.1rem;font-weight:700;color:{{msg.payload.color}};\">{{msg.payload.title}}</div>\n  <div style=\"margin-top:10px;font-size:0.95rem;color:#37474f;\">Temperature: <strong>{{msg.payload.temperature}} °C</strong></div>\n  <div style=\"margin-top:4px;font-size:0.9rem;color:#546e7a;\">Date / Time: {{msg.payload.datetime}}</div>\n  <div style=\"margin-top:4px;font-size:0.9rem;color:#546e7a;\">Alert Status: <strong>{{msg.payload.status}}</strong></div>\n  <div style=\"margin-top:8px;font-size:0.85rem;color:#607d8b;\">{{msg.payload.message}}</div>\n</div>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 1100,
+    "y": 580,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_alert_history",
+    "type": "ui-table",
+    "group": "grp_alerts",
+    "name": "Alert History",
+    "label": "Alert History",
+    "order": 2,
+    "width": 6,
+    "height": 4,
+    "maxrows": 10,
+    "passthru": false,
+    "deselect": false,
+    "columns": [
+      {
+        "title": "Time",
+        "key": "time",
+        "keyType": "key",
+        "type": "text",
+        "width": "",
+        "align": "start"
+      },
+      {
+        "title": "Type",
+        "key": "type",
+        "keyType": "key",
+        "type": "text",
+        "width": "",
+        "align": "start"
+      },
+      {
+        "title": "Temp",
+        "key": "temperature",
+        "keyType": "key",
+        "type": "text",
+        "width": "",
+        "align": "end"
+      },
+      {
+        "title": "Message",
+        "key": "message",
+        "keyType": "key",
+        "type": "text",
+        "width": "",
+        "align": "start"
+      }
+    ],
+    "mobileBreakpoint": 0,
+    "mobileBreakpointType": "px",
+    "action": "replace",
+    "selectionType": "none",
+    "className": "",
+    "x": 1100,
+    "y": 620,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_notify_critical",
+    "type": "ui-notification",
+    "ui": "ui_base_main",
+    "position": "top right",
+    "colorDefault": "#c62828",
+    "colorInfo": "#1565c0",
+    "colorSuccess": "#2e7d32",
+    "colorWarning": "#f9a825",
+    "colorError": "#c62828",
+    "allowDismiss": true,
+    "displayTime": 8,
+    "showCountdown": true,
+    "outputs": 1,
+    "raw": false,
+    "className": "",
+    "name": "Critical Notification",
+    "x": 1120,
+    "y": 660,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_network_status",
+    "type": "ui-template",
+    "group": "grp_network",
+    "name": "Network Indicators",
+    "order": 1,
+    "width": 6,
+    "height": 4,
+    "head": "",
+    "format": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:8px;\">\n  <div style=\"display:flex;align-items:center;gap:12px;padding:12px;background:#f7f9fc;border-radius:6px;\">\n    <span style=\"width:16px;height:16px;border-radius:50%;background:{{msg.payload.wifiColor}};display:inline-block;box-shadow:0 0 0 3px rgba(0,0,0,0.06);\"></span>\n    <div>\n      <div style=\"font-weight:600;color:#37474f;\">Wi-Fi Status</div>\n      <div style=\"font-size:0.85rem;color:#607d8b;text-transform:uppercase;\">{{msg.payload.wifi}}</div>\n    </div>\n  </div>\n  <div style=\"display:flex;align-items:center;gap:12px;padding:12px;background:#f7f9fc;border-radius:6px;\">\n    <span style=\"width:16px;height:16px;border-radius:50%;background:{{msg.payload.mqttColor}};display:inline-block;box-shadow:0 0 0 3px rgba(0,0,0,0.06);\"></span>\n    <div>\n      <div style=\"font-weight:600;color:#37474f;\">MQTT Broker Status</div>\n      <div style=\"font-size:0.85rem;color:#607d8b;text-transform:uppercase;\">{{msg.payload.mqtt}}</div>\n    </div>\n  </div>\n  <div style=\"display:flex;align-items:center;gap:12px;padding:12px;background:#f7f9fc;border-radius:6px;\">\n    <span style=\"width:16px;height:16px;border-radius:50%;background:{{msg.payload.esp32Color}};display:inline-block;box-shadow:0 0 0 3px rgba(0,0,0,0.06);\"></span>\n    <div>\n      <div style=\"font-weight:600;color:#37474f;\">ESP32 Device Status</div>\n      <div style=\"font-size:0.85rem;color:#607d8b;text-transform:uppercase;\">{{msg.payload.esp32Label}}</div>\n    </div>\n  </div>\n  <div style=\"font-size:0.8rem;color:#c62828;\" v-if=\"msg.payload.warning\">{{msg.payload.warning}}</div>\n</div>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 920,
+    "y": 700,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_hardware_leds",
+    "type": "ui-template",
+    "group": "grp_hardware",
+    "name": "Hardware LEDs",
+    "order": 1,
+    "width": 6,
+    "height": 4,
+    "head": "",
+    "format": "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px;\">\n  <div style=\"padding:14px;border-radius:8px;background:#f7f9fc;text-align:center;\">\n    <div style=\"width:28px;height:28px;border-radius:50%;margin:0 auto 8px;background:{{msg.payload.greenLed==='ON'?'#2e7d32':'#cfd8dc'}};\"></div>\n    <div style=\"font-weight:600;font-size:0.9rem;\">Green LED</div>\n    <div style=\"font-size:0.8rem;color:#607d8b;\">Wi-Fi + MQTT</div>\n    <div style=\"margin-top:4px;font-weight:700;color:{{msg.payload.greenLed==='ON'?'#2e7d32':'#90a4ae'}};\">{{msg.payload.greenLed}}</div>\n  </div>\n  <div style=\"padding:14px;border-radius:8px;background:#f7f9fc;text-align:center;\">\n    <div style=\"width:28px;height:28px;border-radius:50%;margin:0 auto 8px;background:{{msg.payload.yellowLed==='ON'?'#f9a825':'#cfd8dc'}};\"></div>\n    <div style=\"font-weight:600;font-size:0.9rem;\">Yellow LED</div>\n    <div style=\"font-size:0.8rem;color:#607d8b;\">Temp Warning</div>\n    <div style=\"margin-top:4px;font-weight:700;color:{{msg.payload.yellowLed==='ON'?'#f9a825':'#90a4ae'}};\">{{msg.payload.yellowLed}}</div>\n  </div>\n  <div style=\"padding:14px;border-radius:8px;background:#f7f9fc;text-align:center;\">\n    <div style=\"width:28px;height:28px;border-radius:50%;margin:0 auto 8px;background:{{msg.payload.redLed==='ON'?'#c62828':'#cfd8dc'}};\"></div>\n    <div style=\"font-weight:600;font-size:0.9rem;\">Red LED</div>\n    <div style=\"font-size:0.8rem;color:#607d8b;\">Critical Temp</div>\n    <div style=\"margin-top:4px;font-weight:700;color:{{msg.payload.redLed==='ON'?'#c62828':'#90a4ae'}};\">{{msg.payload.redLed}}</div>\n  </div>\n  <div style=\"padding:14px;border-radius:8px;background:#f7f9fc;text-align:center;\">\n    <div style=\"width:28px;height:28px;border-radius:8px;margin:0 auto 8px;background:{{msg.payload.buzzer==='ON'?'#c62828':'#cfd8dc'}};\"></div>\n    <div style=\"font-weight:600;font-size:0.9rem;\">Buzzer</div>\n    <div style=\"font-size:0.8rem;color:#607d8b;\">Temp Alarm</div>\n    <div style=\"margin-top:4px;font-weight:700;color:{{msg.payload.buzzer==='ON'?'#c62828':'#90a4ae'}};\">{{msg.payload.buzzer}}</div>\n  </div>\n</div>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 1100,
+    "y": 740,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "ui_sensor_table",
+    "type": "ui-table",
+    "group": "grp_table",
+    "name": "Sensor Records Table",
+    "label": "Latest Sensor Records",
+    "order": 1,
+    "width": 12,
+    "height": 6,
+    "maxrows": 20,
+    "passthru": false,
+    "deselect": false,
+    "columns": [
+      {
+        "title": "Date / Time",
+        "key": "datetime",
+        "keyType": "key",
+        "type": "text",
+        "width": "",
+        "align": "start"
+      },
+      {
+        "title": "Temperature",
+        "key": "temperature",
+        "keyType": "key",
+        "type": "text",
+        "width": "",
+        "align": "end"
+      },
+      {
+        "title": "Humidity",
+        "key": "humidity",
+        "keyType": "key",
+        "type": "text",
+        "width": "",
+        "align": "end"
+      },
+      {
+        "title": "Wi-Fi",
+        "key": "wifi",
+        "keyType": "key",
+        "type": "text",
+        "width": "",
+        "align": "start"
+      },
+      {
+        "title": "MQTT",
+        "key": "mqtt",
+        "keyType": "key",
+        "type": "text",
+        "width": "",
+        "align": "start"
+      },
+      {
+        "title": "Condition",
+        "key": "condition",
+        "keyType": "key",
+        "type": "text",
+        "width": "",
+        "align": "start"
+      }
+    ],
+    "mobileBreakpoint": 0,
+    "mobileBreakpointType": "px",
+    "action": "replace",
+    "selectionType": "none",
+    "className": "",
+    "x": 1100,
+    "y": 780,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
+  },
+  {
+    "id": "mqtt_in_all",
+    "type": "mqtt in",
+    "z": "tab_main",
+    "name": "MQTT In: rpcollege/esp32/#",
+    "topic": "rpcollege/esp32/#",
+    "qos": "0",
+    "datatype": "utf8",
+    "broker": "mqtt_broker_cfg",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 180,
+    "y": 280,
+    "wires": [
+      [
+        "switch_topic"
+      ]
+    ]
+  },
+  {
+    "id": "switch_topic",
+    "type": "switch",
+    "z": "tab_main",
+    "name": "Route by Topic",
+    "property": "topic",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "rpcollege/esp32/data",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "rpcollege/esp32/temperature",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "rpcollege/esp32/humidity",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "rpcollege/esp32/status",
+        "vt": "str"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 5,
+    "x": 420,
+    "y": 280,
+    "wires": [
+      [
+        "json_parse_data"
+      ],
+      [
+        "dbg_temp_topic"
+      ],
+      [
+        "dbg_hum_topic"
+      ],
+      [
+        "fn_status_topic"
+      ],
+      [
+        "dbg_other"
+      ]
+    ]
+  },
+  {
+    "id": "json_parse_data",
+    "type": "json",
+    "z": "tab_main",
+    "name": "Parse JSON",
+    "property": "payload",
+    "action": "",
+    "pretty": false,
+    "x": 620,
+    "y": 180,
+    "wires": [
+      [
+        "fn_validate"
+      ]
+    ]
+  },
+  {
+    "id": "fn_validate",
+    "type": "function",
+    "z": "tab_main",
+    "name": "Validate Sensor Data",
+    "func": "function kigaliDateTime(d) {\n  d = d || new Date();\n  return new Intl.DateTimeFormat('en-GB', {\n    timeZone: 'Africa/Kigali',\n    day: '2-digit', month: '2-digit', year: 'numeric',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false\n  }).format(d);\n}\nfunction kigaliTime(d) {\n  d = d || new Date();\n  return new Intl.DateTimeFormat('en-GB', {\n    timeZone: 'Africa/Kigali',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false\n  }).format(d);\n}\n\nconst data = msg.payload;\n\nif (!data || typeof data !== 'object') {\n    msg.payload = {\n        error: true,\n        message: 'Invalid payload: expected JSON object',\n        raw: msg.payload\n    };\n    return [null, msg];\n}\n\nconst temp = Number(data.temperature);\nconst hum = Number(data.humidity);\n\nconst tempValid = Number.isFinite(temp) && temp >= -40 && temp <= 80;\nconst humValid = Number.isFinite(hum) && hum >= 0 && hum <= 100;\n\nif (!tempValid || !humValid) {\n    msg.payload = {\n        error: true,\n        message: 'Sensor error: temperature or humidity missing/invalid',\n        temperature: data.temperature,\n        humidity: data.humidity,\n        timestamp: new Date().toISOString()\n    };\n    node.warn(msg.payload.message);\n    return [null, msg];\n}\n\nconst now = new Date();\nconst record = {\n    device: data.device || 'ESP32',\n    temperature: Math.round(temp * 10) / 10,\n    humidity: Math.round(hum * 10) / 10,\n    wifi: (data.wifi || 'unknown').toString().toLowerCase(),\n    mqtt: (data.mqtt || 'unknown').toString().toLowerCase(),\n    status: (data.status || 'NORMAL').toString().toUpperCase(),\n    timestamp: now.toISOString(),\n    displayTime: kigaliDateTime(now),\n    kigaliTime: kigaliTime(now),\n    lastSeen: now.getTime()\n};\n\nflow.set('lastSensorData', record);\nflow.set('lastSeenMs', record.lastSeen);\nflow.set('esp32Online', true);\nflow.set('sensorError', false);\nflow.set('mqttBrokerConnected', true);\n\nmsg.payload = record;\nmsg.topic = 'sensor/valid';\nreturn [msg, null];\n",
+    "outputs": 2,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 820,
+    "y": 160,
+    "wires": [
+      [
+        "fn_classify"
+      ],
+      [
+        "dbg_sensor_error",
+        "fn_sensor_error_ui"
+      ]
+    ]
+  },
+  {
+    "id": "fn_classify",
+    "type": "function",
+    "z": "tab_main",
+    "name": "Classify Temperature",
+    "func": "const data = msg.payload;\nconst t = data.temperature;\n\nlet level = 'NORMAL';\nlet color = '#2e7d32';\nlet label = 'Normal';\n\nif (t > 35) {\n    level = 'CRITICAL';\n    color = '#c62828';\n    label = 'Critical';\n} else if (t >= 30) {\n    level = 'WARNING';\n    color = '#f9a825';\n    label = 'Warning';\n}\n\ndata.tempLevel = level;\ndata.tempColor = color;\ndata.tempLabel = label;\n\nflow.set('tempLevel', level);\n\nmsg.payload = data;\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1040,
+    "y": 140,
+    "wires": [
+      [
+        "fn_split_dashboard",
+        "fn_alerts",
+        "fn_hardware",
+        "fn_history",
+        "dbg_valid"
+      ]
+    ]
+  },
+  {
+    "id": "fn_split_dashboard",
+    "type": "function",
+    "z": "tab_main",
+    "name": "Split to Dashboard Widgets",
+    "func": "\nconst data = msg.payload;\n\nconst overview = {\n    temperature: data.temperature,\n    humidity: data.humidity,\n    tempLevel: data.tempLevel,\n    displayTime: data.displayTime,\n    kigaliTime: data.kigaliTime,\n    device: data.device\n};\n\nconst tempMsg = { payload: data.temperature, topic: 'Temperature' };\nconst humMsg = { payload: data.humidity, topic: 'Humidity' };\nconst levelMsg = { payload: data.tempLabel + ' (' + data.tempLevel + ')' };\nconst cardTemp = { payload: overview };\nconst cardHum = { payload: overview };\nconst cardLast = { payload: overview };\n\nconst wifiColor = data.wifi === 'connected' ? '#2e7d32' : (data.wifi === 'connecting' ? '#f9a825' : '#c62828');\nconst mqttColor = data.mqtt === 'connected' ? '#2e7d32' : (data.mqtt === 'connecting' ? '#f9a825' : '#c62828');\n\nflow.set('reportedWifi', data.wifi);\nflow.set('reportedMqtt', data.mqtt);\nflow.set('wifiColor', wifiColor);\nflow.set('mqttColor', mqttColor);\n\nreturn [cardTemp, cardHum, cardLast, tempMsg, levelMsg, humMsg, tempMsg, humMsg];\n",
+    "outputs": 8,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1310,
+    "y": 140,
+    "wires": [
+      [
+        "ui_card_temp"
+      ],
+      [
+        "ui_card_hum"
+      ],
+      [
+        "ui_card_last"
+      ],
+      [
+        "ui_gauge_temp"
+      ],
+      [
+        "ui_text_temp_level"
+      ],
+      [
+        "ui_gauge_hum"
+      ],
+      [
+        "ui_chart_temp"
+      ],
+      [
+        "ui_chart_hum"
+      ]
+    ]
+  },
+  {
+    "id": "fn_alerts",
+    "type": "function",
+    "z": "tab_main",
+    "name": "Process Temperature Alerts",
+    "func": "function kigaliDateTime(d) {\n  d = d || new Date();\n  return new Intl.DateTimeFormat('en-GB', {\n    timeZone: 'Africa/Kigali',\n    day: '2-digit', month: '2-digit', year: 'numeric',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false\n  }).format(d);\n}\nfunction kigaliTime(d) {\n  d = d || new Date();\n  return new Intl.DateTimeFormat('en-GB', {\n    timeZone: 'Africa/Kigali',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false\n  }).format(d);\n}\n\nconst data = msg.payload;\nconst t = data.temperature;\nconst level = data.tempLevel;\nconst now = new Date();\n\nlet alerts = flow.get('alertHistory') || [];\nconst previous = flow.get('previousTempLevel') || 'NORMAL';\n\nlet alertPayload;\n\nif (level === 'CRITICAL') {\n    alertPayload = {\n        state: 'CRITICAL',\n        title: 'CRITICAL TEMPERATURE ALERT',\n        temperature: t,\n        datetime: kigaliDateTime(now),\n        status: 'ACTIVE',\n        color: '#c62828',\n        message: 'Temperature is ' + t + '°C (above 35°C)'\n    };\n\n    if (previous !== 'CRITICAL') {\n        alerts.unshift({\n            time: kigaliDateTime(now),\n            type: 'CRITICAL',\n            temperature: t,\n            message: 'CRITICAL TEMPERATURE ALERT — ' + t + '°C'\n        });\n    }\n} else if (level === 'WARNING') {\n    alertPayload = {\n        state: 'WARNING',\n        title: 'TEMPERATURE WARNING',\n        temperature: t,\n        datetime: kigaliDateTime(now),\n        status: 'WARNING',\n        color: '#f9a825',\n        message: 'Temperature is ' + t + '°C (30–35°C range)'\n    };\n} else {\n    alertPayload = {\n        state: 'NORMAL',\n        title: 'NORMAL STATUS',\n        temperature: t,\n        datetime: kigaliDateTime(now),\n        status: 'CLEAR',\n        color: '#2e7d32',\n        message: 'Temperature is ' + t + '°C (within safe range ≤ 35°C)'\n    };\n\n    if (previous === 'CRITICAL') {\n        alerts.unshift({\n            time: kigaliDateTime(now),\n            type: 'CLEARED',\n            temperature: t,\n            message: 'Alert cleared — temperature returned to ' + t + '°C'\n        });\n    }\n}\n\nif (alerts.length > 50) {\n    alerts = alerts.slice(0, 50);\n}\n\nflow.set('alertHistory', alerts);\nflow.set('previousTempLevel', level);\nflow.set('currentAlert', alertPayload);\n\nconst panelMsg = { payload: alertPayload };\nconst histMsg = { payload: alerts };\n\nlet notifyMsg = null;\nif (previous !== level) {\n    notifyMsg = {\n        payload: alertPayload.title + ' — ' + t + '°C',\n        topic: alertPayload.title,\n        color: level === 'CRITICAL' ? 'error' : (level === 'WARNING' ? 'warning' : 'success')\n    };\n}\n\nreturn [panelMsg, histMsg, notifyMsg];\n",
+    "outputs": 3,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1300,
+    "y": 280,
+    "wires": [
+      [
+        "ui_alert_panel"
+      ],
+      [
+        "ui_alert_history"
+      ],
+      [
+        "ui_notify_critical"
+      ]
+    ]
+  },
+  {
+    "id": "fn_hardware",
+    "type": "function",
+    "z": "tab_main",
+    "name": "Hardware Status",
+    "func": "const data = msg.payload;\nconst wifiOk = data.wifi === 'connected';\nconst mqttOk = data.mqtt === 'connected';\nconst level = data.tempLevel;\n\nconst hardware = {\n    greenLed: wifiOk && mqttOk ? 'ON' : 'OFF',\n    yellowLed: level === 'WARNING' ? 'ON' : 'OFF',\n    redLed: level === 'CRITICAL' ? 'ON' : 'OFF',\n    buzzer: level === 'CRITICAL' ? 'ON' : 'OFF',\n    wifi: data.wifi,\n    mqtt: data.mqtt,\n    tempLevel: level,\n    temperature: data.temperature,\n    humidity: data.humidity\n};\n\nflow.set('hardwareStatus', hardware);\nmsg.payload = hardware;\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1280,
+    "y": 340,
+    "wires": [
+      [
+        "ui_hardware_leds"
+      ]
+    ]
+  },
+  {
+    "id": "fn_history",
+    "type": "function",
+    "z": "tab_main",
+    "name": "Update History Table",
+    "func": "const data = msg.payload;\nlet history = flow.get('sensorHistory') || [];\n\nconst row = {\n    datetime: data.displayTime,\n    temperature: data.temperature + ' °C',\n    humidity: data.humidity + ' %',\n    wifi: data.wifi,\n    mqtt: data.mqtt,\n    condition: data.tempLevel || data.status || 'NORMAL'\n};\n\nhistory.unshift(row);\nif (history.length > 50) {\n    history = history.slice(0, 50);\n}\n\nflow.set('sensorHistory', history);\nmsg.payload = history;\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1290,
+    "y": 400,
+    "wires": [
+      [
+        "ui_sensor_table"
+      ]
+    ]
+  },
+  {
+    "id": "fn_status_topic",
+    "type": "function",
+    "z": "tab_main",
+    "name": "Process Status Topic",
+    "func": "// Status from rpcollege/esp32/status (DHT11 / ESP32)\nlet raw = msg.payload;\nlet parsed = raw;\n\nif (typeof raw === 'string') {\n    try {\n        parsed = JSON.parse(raw);\n    } catch (e) {\n        parsed = { status: raw };\n    }\n}\n\nconst now = Date.now();\nflow.set('lastSeenMs', now);\nflow.set('esp32Online', true);\n\nif (parsed && typeof parsed === 'object') {\n    if (parsed.wifi) flow.set('reportedWifi', String(parsed.wifi).toLowerCase());\n    if (parsed.mqtt) flow.set('reportedMqtt', String(parsed.mqtt).toLowerCase());\n}\n\nmsg.payload = parsed;\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 640,
+    "y": 320,
+    "wires": [
+      [
+        "dbg_status"
+      ]
+    ]
+  },
+  {
+    "id": "inject_watchdog",
+    "type": "inject",
+    "z": "tab_main",
+    "name": "Watchdog 1s",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "topic": "watchdog",
+    "payload": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 520,
+    "wires": [
+      [
+        "fn_watchdog"
+      ]
+    ]
+  },
+  {
+    "id": "fn_watchdog",
+    "type": "function",
+    "z": "tab_main",
+    "name": "ESP32 Offline Watchdog",
+    "func": "const TIMEOUT_MS = 15000;\nconst lastSeen = flow.get('lastSeenMs') || 0;\nconst now = Date.now();\nconst age = lastSeen ? (now - lastSeen) : null;\n\nlet online = false;\nlet state = 'unknown';\nlet color = '#f9a825';\nlet label = 'Unknown';\nlet warning = '';\n\nif (!lastSeen) {\n    online = false;\n    state = 'unknown';\n    color = '#f9a825';\n    label = 'Waiting for ESP32...';\n    warning = 'No DHT11 sensor data received yet.';\n} else if (age > TIMEOUT_MS) {\n    online = false;\n    state = 'offline';\n    color = '#c62828';\n    label = 'OFFLINE';\n    warning = 'No new DHT11 data for ' + Math.floor(age / 1000) + 's. Connection warning.';\n    flow.set('esp32Online', false);\n} else {\n    online = true;\n    state = 'online';\n    color = '#2e7d32';\n    label = 'ONLINE';\n    warning = '';\n    flow.set('esp32Online', true);\n}\n\nconst wifi = flow.get('reportedWifi') || 'unknown';\nconst mqtt = flow.get('reportedMqtt') || 'unknown';\n\nfunction statusColor(s) {\n    const v = (s || '').toLowerCase();\n    if (v === 'connected' || v === 'online') return '#2e7d32';\n    if (v === 'connecting' || v === 'unknown') return '#f9a825';\n    return '#c62828';\n}\n\nconst mqttBrokerOk = online || mqtt === 'connected';\n\nconst status = {\n    esp32: state,\n    esp32Label: label,\n    esp32Color: color,\n    esp32Online: online,\n    lastSeenAgeSec: age === null ? null : Math.floor(age / 1000),\n    updateIntervalSec: 5,\n    warning: warning,\n    wifi: wifi,\n    wifiColor: statusColor(wifi),\n    mqtt: mqttBrokerOk && mqtt !== 'disconnected' ? (mqtt === 'unknown' && online ? 'connected' : mqtt) : mqtt,\n    mqttColor: statusColor(mqttBrokerOk && mqtt !== 'disconnected' ? (mqtt === 'unknown' && online ? 'connected' : mqtt) : mqtt)\n};\n\nif (online && wifi === 'unknown') {\n    status.wifi = 'connected';\n    status.wifiColor = '#2e7d32';\n}\nif (online && (mqtt === 'unknown' || !mqtt)) {\n    status.mqtt = 'connected';\n    status.mqttColor = '#2e7d32';\n}\n\nflow.set('connectionStatus', status);\n\nconst cardMsg = { payload: status };\nconst netMsg = { payload: status };\nreturn [cardMsg, netMsg];\n",
+    "outputs": 2,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 410,
+    "y": 520,
+    "wires": [
+      [
+        "ui_card_esp32"
+      ],
+      [
+        "ui_network_status"
+      ]
+    ]
+  },
+  {
+    "id": "fn_sensor_error_ui",
+    "type": "function",
+    "z": "tab_main",
+    "name": "Sensor Error UI",
+    "func": "function kigaliDateTime(d) {\n  d = d || new Date();\n  return new Intl.DateTimeFormat('en-GB', {\n    timeZone: 'Africa/Kigali',\n    day: '2-digit', month: '2-digit', year: 'numeric',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false\n  }).format(d);\n}\nfunction kigaliTime(d) {\n  d = d || new Date();\n  return new Intl.DateTimeFormat('en-GB', {\n    timeZone: 'Africa/Kigali',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false\n  }).format(d);\n}\n\nflow.set('sensorError', true);\n\nmsg.payload = {\n    state: 'ERROR',\n    title: 'SENSOR ERROR',\n    temperature: '—',\n    datetime: kigaliDateTime(),\n    status: 'ERROR',\n    color: '#ef6c00',\n    message: msg.payload.message || 'Invalid temperature/humidity — gauges not updated.'\n};\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1060,
+    "y": 220,
+    "wires": [
+      [
+        "ui_alert_panel"
+      ]
+    ]
+  },
+  {
+    "id": "dbg_valid",
+    "type": "debug",
+    "z": "tab_main",
+    "name": "Debug Valid Data",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "payload.temperature",
+    "statusType": "auto",
+    "x": 1280,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "dbg_sensor_error",
+    "type": "debug",
+    "z": "tab_main",
+    "name": "Debug Sensor Error",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "payload.message",
+    "statusType": "auto",
+    "x": 1060,
+    "y": 260,
+    "wires": []
+  },
+  {
+    "id": "dbg_temp_topic",
+    "type": "debug",
+    "z": "tab_main",
+    "name": "Debug Temp Topic",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 650,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "dbg_hum_topic",
+    "type": "debug",
+    "z": "tab_main",
+    "name": "Debug Humidity Topic",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 660,
+    "y": 280,
+    "wires": []
+  },
+  {
+    "id": "dbg_status",
+    "type": "debug",
+    "z": "tab_main",
+    "name": "Debug Status Topic",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 860,
+    "y": 320,
+    "wires": []
+  },
+  {
+    "id": "dbg_other",
+    "type": "debug",
+    "z": "tab_main",
+    "name": "Debug Other Topics",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 650,
+    "y": 360,
+    "wires": []
+  },
+  {
+    "id": "comment_setup",
+    "type": "comment",
+    "z": "tab_main",
+    "name": "SETUP: Double-click MQTT broker node → set Host (127.0.0.1 or your PC IP). Leave Username/Password EMPTY.",
+    "info": "MQTT broker uses NO username and NO password.\n\n1. Install Mosquitto (or use any broker) with anonymous access enabled.\n2. Double-click the mqtt-broker config: Host = 127.0.0.1 (or broker IP), Port = 1883.\n3. Security tab: leave Username and Password blank.\n4. Deploy.\n5. Open dashboard: http://localhost:1880/dashboard\n\nESP32 must publish JSON every 5s to: rpcollege/esp32/data",
+    "x": 360,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "comment_topics",
+    "type": "comment",
+    "z": "tab_main",
+    "name": "Topics: data | temperature | humidity | status  — subscribe rpcollege/esp32/#",
+    "info": "Primary payload topic: rpcollege/esp32/data\n{\n  \"device\": \"ESP32\",\n  \"temperature\": 28.5,\n  \"humidity\": 65.0,\n  \"wifi\": \"connected\",\n  \"mqtt\": \"connected\",\n  \"status\": \"NORMAL\"\n}",
+    "x": 330,
+    "y": 80,
+    "wires": []
+  }
+]
