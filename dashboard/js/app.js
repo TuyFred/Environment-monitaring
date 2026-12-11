@@ -482,10 +482,16 @@
 
   function defaultBrokerUrl() {
     const saved = localStorage.getItem("iot-mqtt-url-v2");
+
+    // Hosted on Vercel / phone: never use local bridge — always cloud MQTT for live ESP32
+    if (!isLocalHost) {
+      if (saved && !isBridgeUrl(saved)) return saved;
+      return CLOUD_MQTT_WSS;
+    }
+
+    // Local PC: Node bridge → broker.emqx.io (same live device data)
     if (saved) return saved;
-    // Local PC: use Node bridge (server.js → broker.emqx.io) for reliable live data
-    // Vercel / phone HTTPS: connect directly to public MQTT WebSocket
-    return isLocalHost ? LOCAL_BRIDGE : CLOUD_MQTT_WSS;
+    return LOCAL_BRIDGE;
   }
 
   function isBridgeUrl(url) {
@@ -535,31 +541,40 @@
 
   function connectCloudMqtt(url) {
     const modeEl = document.getElementById("connMode");
-    if (modeEl) modeEl.textContent = "Cloud MQTT (Vercel/phone)";
+    if (modeEl) modeEl.textContent = "Cloud MQTT (live / Vercel)";
 
     if (typeof mqtt === "undefined") {
       setMqttUi(false, "mqtt.js missing");
       return;
     }
 
+    // Anonymous MQTT over WebSockets — no username / password
     const client = mqtt.connect(url, {
       clientId: "web-dht11-" + Math.random().toString(16).slice(2, 10),
       clean: true,
-      reconnectPeriod: 3000,
-      connectTimeout: 10000,
-      // anonymous — no username / password
+      reconnectPeriod: 2000,
+      connectTimeout: 15000,
+      protocolVersion: 4,
+      keepalive: 30,
     });
 
     state.mqttClient = client;
 
     client.on("connect", () => {
       setMqttUi(true, "connected");
-      client.subscribe("rpcollege/esp32/#");
+      client.subscribe("rpcollege/esp32/#", (err) => {
+        if (err) console.error("Subscribe failed", err);
+        else console.log("Subscribed rpcollege/esp32/# on", url);
+      });
     });
 
     client.on("reconnect", () => setMqttUi(false, "reconnecting"));
     client.on("close", () => setMqttUi(false, "disconnected"));
-    client.on("error", () => setMqttUi(false, "error"));
+    client.on("offline", () => setMqttUi(false, "offline"));
+    client.on("error", (err) => {
+      console.error("MQTT error", err);
+      setMqttUi(false, "error");
+    });
 
     client.on("message", (topic, payload) => {
       handleMqttMessage(topic, payload.toString());
@@ -568,12 +583,18 @@
 
   function connectMqtt() {
     disconnectAll();
-    const url = (els.brokerUrl.value || "").trim() || defaultBrokerUrl();
+    let url = (els.brokerUrl.value || "").trim() || defaultBrokerUrl();
+
+    // On hosted HTTPS site, block accidental local bridge URLs
+    if (!isLocalHost && isBridgeUrl(url)) {
+      url = CLOUD_MQTT_WSS;
+    }
+
     els.brokerUrl.value = url;
     localStorage.setItem("iot-mqtt-url-v2", url);
     setMqttUi(false, "connecting");
 
-    if (isBridgeUrl(url)) connectBridge(url);
+    if (isLocalHost && isBridgeUrl(url)) connectBridge(url);
     else connectCloudMqtt(url);
   }
 
