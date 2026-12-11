@@ -1,10 +1,8 @@
 /**
  * Function node: Update History Table
- * Name: Update History Table
- *
- * Keeps the latest 50 records (newest first) for the dashboard table.
+ * Keeps up to 1000 records (newest first) for the dashboard table.
+ * Outputs: [0]=table, [1]=file JSON string, [2]=download widget
  */
-
 const data = msg.payload;
 let history = flow.get('sensorHistory') || [];
 
@@ -18,11 +16,13 @@ const row = {
 };
 
 history.unshift(row);
-if (history.length > 50) {
-    history = history.slice(0, 50);
+if (history.length > 1000) {
+    history = history.slice(0, 1000);
 }
 
 flow.set('sensorHistory', history);
 
-msg.payload = history;
-return msg;
+const tableMsg = { payload: history };
+const fileMsg = { payload: JSON.stringify(history, null, 2) };
+const dlMsg = { payload: history };
+return [tableMsg, fileMsg, dlMsg];

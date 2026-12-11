@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="css/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
   <div class="shell">
@@ -262,6 +264,45 @@
         </section>
 
         <section class="view" id="view-records" data-title="Sensor Records" hidden>
+          <div class="records-toolbar">
+            <p class="records-hint">Saved on this device. Choose year / month / day, then download CSV or PDF. Anyone can open the live dashboard link for live data.</p>
+            <div class="records-actions">
+              <button type="button" id="downloadCsvBtn" class="pager-btn accent-btn">Download CSV</button>
+              <button type="button" id="downloadPdfBtn" class="pager-btn accent-btn">Download PDF</button>
+              <button type="button" id="clearRecordsBtn" class="pager-btn">Clear saved</button>
+            </div>
+          </div>
+          <div class="report-filters">
+            <label>
+              <span>Year</span>
+              <select id="filterYear"></select>
+            </label>
+            <label>
+              <span>Month</span>
+              <select id="filterMonth">
+                <option value="">All months</option>
+                <option value="01">January</option>
+                <option value="02">February</option>
+                <option value="03">March</option>
+                <option value="04">April</option>
+                <option value="05">May</option>
+                <option value="06">June</option>
+                <option value="07">July</option>
+                <option value="08">August</option>
+                <option value="09">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+            </label>
+            <label>
+              <span>Day</span>
+              <select id="filterDay">
+                <option value="">All days</option>
+              </select>
+            </label>
+            <button type="button" id="applyFilterBtn" class="pager-btn">Apply filter</button>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -315,6 +356,13 @@
               <div><span>MQTT</span><strong id="drawerMqtt">—</strong></div>
               <div><span>ESP32</span><strong id="drawerEsp">—</strong></div>
               <div><span>Topic</span><strong>rpcollege/esp32/#</strong></div>
+            </div>
+            <div class="live-link-box">
+              <h3>Public live link</h3>
+              <p>Anyone with this link can view live ESP32 temperature &amp; humidity:</p>
+              <a id="publicLiveLink" href="https://iot-environmental-monitoring-system.vercel.app/" target="_blank" rel="noopener">
+                https://iot-environmental-monitoring-system.vercel.app/
+              </a>
             </div>
           </div>
         </section>

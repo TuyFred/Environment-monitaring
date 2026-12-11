@@ -233,7 +233,7 @@
   {
     "id": "grp_table",
     "type": "ui-group",
-    "name": "Sensor Data History",
+    "name": "Sensor Data History & Report",
     "page": "ui_page_monitor",
     "width": 12,
     "height": 1,
@@ -743,7 +743,7 @@
     "label": "Latest Sensor Records",
     "order": 1,
     "width": 12,
-    "height": 6,
+    "height": 5,
     "maxrows": 20,
     "passthru": false,
     "deselect": false,
@@ -1041,8 +1041,8 @@
     "type": "function",
     "z": "tab_main",
     "name": "Update History Table",
-    "func": "const data = msg.payload;\nlet history = flow.get('sensorHistory') || [];\n\nconst row = {\n    datetime: data.displayTime,\n    temperature: data.temperature + ' °C',\n    humidity: data.humidity + ' %',\n    wifi: data.wifi,\n    mqtt: data.mqtt,\n    condition: data.tempLevel || data.status || 'NORMAL'\n};\n\nhistory.unshift(row);\nif (history.length > 50) {\n    history = history.slice(0, 50);\n}\n\nflow.set('sensorHistory', history);\nmsg.payload = history;\nreturn msg;",
-    "outputs": 1,
+    "func": "const data = msg.payload;\nlet history = flow.get('sensorHistory') || [];\n\nconst row = {\n    datetime: data.displayTime,\n    temperature: data.temperature + ' °C',\n    humidity: data.humidity + ' %',\n    wifi: data.wifi,\n    mqtt: data.mqtt,\n    condition: data.tempLevel || data.status || 'NORMAL'\n};\n\nhistory.unshift(row);\nif (history.length > 1000) {\n    history = history.slice(0, 1000);\n}\n\nflow.set('sensorHistory', history);\n\nconst tableMsg = { payload: history };\nconst fileMsg = { payload: JSON.stringify(history, null, 2), filename: 'C:/Users/USER/.node-red/sensor-history.json' };\nconst dlMsg = { payload: history };\nreturn [tableMsg, fileMsg, dlMsg];\n",
+    "outputs": 3,
     "timeout": "",
     "noerr": 0,
     "initialize": "",
@@ -1053,6 +1053,12 @@
     "wires": [
       [
         "ui_sensor_table"
+      ],
+      [
+        "file_save_history"
+      ],
+      [
+        "ui_download_report"
       ]
     ]
   },
@@ -1269,5 +1275,116 @@
     "x": 330,
     "y": 80,
     "wires": []
+  },
+  {
+    "id": "file_save_history",
+    "type": "file",
+    "z": "tab_main",
+    "name": "Save sensor-history.json",
+    "filename": "C:/Users/USER/.node-red/sensor-history.json",
+    "filenameType": "str",
+    "appendNewline": false,
+    "createDir": true,
+    "overwriteFile": "true",
+    "encoding": "utf8",
+    "x": 1560,
+    "y": 400,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "inject_load_history",
+    "type": "inject",
+    "z": "tab_main",
+    "name": "Load saved records on start",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.5,
+    "topic": "load-history",
+    "payload": "",
+    "payloadType": "date",
+    "x": 220,
+    "y": 600,
+    "wires": [
+      [
+        "file_load_history"
+      ]
+    ]
+  },
+  {
+    "id": "file_load_history",
+    "type": "file in",
+    "z": "tab_main",
+    "name": "Read sensor-history.json",
+    "filename": "C:/Users/USER/.node-red/sensor-history.json",
+    "filenameType": "str",
+    "format": "utf8",
+    "chunk": false,
+    "sendError": false,
+    "encoding": "utf8",
+    "allProps": false,
+    "x": 480,
+    "y": 600,
+    "wires": [
+      [
+        "fn_restore_history"
+      ]
+    ]
+  },
+  {
+    "id": "fn_restore_history",
+    "type": "function",
+    "z": "tab_main",
+    "name": "Restore History to UI",
+    "func": "let history = [];\ntry {\n  const raw = msg.payload;\n  if (typeof raw === 'string' && raw.trim()) {\n    history = JSON.parse(raw);\n  } else if (Array.isArray(raw)) {\n    history = raw;\n  }\n} catch (e) {\n  history = [];\n}\nif (!Array.isArray(history)) history = [];\nif (history.length > 1000) history = history.slice(0, 1000);\nflow.set('sensorHistory', history);\nmsg.payload = history;\nreturn [msg, msg];\n",
+    "outputs": 2,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 740,
+    "y": 600,
+    "wires": [
+      [
+        "ui_sensor_table"
+      ],
+      [
+        "ui_download_report"
+      ]
+    ]
+  },
+  {
+    "id": "ui_download_report",
+    "type": "ui-template",
+    "group": "grp_table",
+    "name": "Download Report CSV",
+    "order": 2,
+    "width": 12,
+    "height": 2,
+    "head": "",
+    "format": "<template>\n  <div style=\"display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 4px;\">\n    <div style=\"font-size:0.85rem;color:#546e7a;\">\n      Saved records stay after restart. Click to download a CSV report anytime.\n      <strong style=\"color:#1565c0;\">{{ count }}</strong> records ready.\n    </div>\n    <button type=\"button\" @click=\"downloadCsv\"\n      style=\"border:0;border-radius:10px;padding:10px 16px;background:linear-gradient(135deg,#1e88e5,#1565c0);color:#fff;font-weight:700;cursor:pointer;\">\n      Download report (CSV)\n    </button>\n  </div>\n</template>\n<script>\nexport default {\n  computed: {\n    rows () {\n      return Array.isArray(this.msg?.payload) ? this.msg.payload : []\n    },\n    count () {\n      return this.rows.length\n    }\n  },\n  methods: {\n    downloadCsv () {\n      const rows = this.rows\n      if (!rows.length) return\n      const header = ['DateTime','Temperature','Humidity','WiFi','MQTT','Condition']\n      const esc = (v) => {\n        const s = String(v ?? '')\n        return /[\",\\n]/.test(s) ? '\"' + s.replace(/\"/g, '\"\"') + '\"' : s\n      }\n      const lines = [header.join(',')]\n      for (const r of rows) {\n        lines.push([r.datetime, r.temperature, r.humidity, r.wifi, r.mqtt, r.condition].map(esc).join(','))\n      }\n      const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')\n      const blob = new Blob([lines.join('\\r\\n')], { type: 'text/csv;charset=utf-8' })\n      const url = URL.createObjectURL(blob)\n      const a = document.createElement('a')\n      a.href = url\n      a.download = 'iot-temperature-report-' + stamp + '.csv'\n      document.body.appendChild(a)\n      a.click()\n      a.remove()\n      URL.revokeObjectURL(url)\n    }\n  }\n}\n</script>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 1560,
+    "y": 460,
+    "wires": [
+      []
+    ],
+    "z": "tab_main"
   }
 ]

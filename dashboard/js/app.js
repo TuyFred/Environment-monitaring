@@ -1,8 +1,9 @@
 (() => {
   const OFFLINE_MS = 15000;
   const MAX_POINTS = 40;
-  const MAX_ROWS = 200;
+  const MAX_ROWS = 1000;
   const PAGE_SIZE = 20;
+  const HISTORY_KEY = "iot-sensor-records-v1";
 
   const els = {
     tempValue: document.getElementById("tempValue"),
@@ -55,7 +56,11 @@
     lastSeen: 0,
     previousLevel: "NORMAL",
     history: [],
+    filteredHistory: null,
     historyPage: 1,
+    filterYear: "",
+    filterMonth: "",
+    filterDay: "",
     alerts: [],
     notifications: [],
     unread: 0,
@@ -415,30 +420,218 @@
 
     state.history.unshift({
       time: rwandaDateTime(now),
+      ts: now.toISOString(),
       temp: temp.toFixed(1) + " °C",
       hum: hum.toFixed(1) + " %",
       wifi,
       mqtt: mqttStatus,
       condition: level,
     });
-    if (state.history.length > MAX_ROWS) state.history.pop();
+    if (state.history.length > MAX_ROWS) state.history.length = MAX_ROWS;
+    saveHistory();
+    refreshFilterOptions();
     renderHistoryPage();
   }
 
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        state.history = parsed.slice(0, MAX_ROWS);
+      }
+    } catch (_) {
+      state.history = [];
+    }
+  }
+
+  function saveHistory() {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history.slice(0, MAX_ROWS)));
+    } catch (_) {
+      /* quota / private mode */
+    }
+  }
+
+  function parseRecordDate(r) {
+    if (r && r.ts) {
+      const d = new Date(r.ts);
+      if (!Number.isNaN(d.getTime())) return d;
+    }
+    const m = String(r?.time || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if (!m) return null;
+    const d = new Date(`${m[3]}-${m[2]}-${m[1]}T12:00:00`);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  function recordParts(r) {
+    const d = parseRecordDate(r);
+    if (!d) {
+      const m = String(r?.time || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (!m) return null;
+      return { year: m[3], month: m[2], day: m[1] };
+    }
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: RWANDA_TZ,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    const parts = Object.fromEntries(fmt.formatToParts(d).filter((p) => p.type !== "literal").map((p) => [p.type, p.value]));
+    return { year: parts.year, month: parts.month, day: parts.day };
+  }
+
+  function getActiveRows() {
+    return state.filteredHistory || state.history;
+  }
+
+  function filterLabel() {
+    const y = state.filterYear || "all years";
+    const m = state.filterMonth || "all months";
+    const d = state.filterDay || "all days";
+    return `${y} / ${m} / ${d}`;
+  }
+
+  function applyReportFilter() {
+    const yearEl = document.getElementById("filterYear");
+    const monthEl = document.getElementById("filterMonth");
+    const dayEl = document.getElementById("filterDay");
+    state.filterYear = yearEl?.value || "";
+    state.filterMonth = monthEl?.value || "";
+    state.filterDay = dayEl?.value || "";
+
+    if (!state.filterYear && !state.filterMonth && !state.filterDay) {
+      state.filteredHistory = null;
+    } else {
+      state.filteredHistory = state.history.filter((r) => {
+        const p = recordParts(r);
+        if (!p) return false;
+        if (state.filterYear && p.year !== state.filterYear) return false;
+        if (state.filterMonth && p.month !== state.filterMonth) return false;
+        if (state.filterDay && p.day !== state.filterDay) return false;
+        return true;
+      });
+    }
+    state.historyPage = 1;
+    renderHistoryPage();
+  }
+
+  function refreshFilterOptions() {
+    const yearEl = document.getElementById("filterYear");
+    const dayEl = document.getElementById("filterDay");
+    if (!yearEl || !dayEl) return;
+
+    const years = new Set();
+    for (const r of state.history) {
+      const p = recordParts(r);
+      if (p?.year) years.add(p.year);
+    }
+    const sortedYears = Array.from(years).sort((a, b) => b.localeCompare(a));
+    const currentYear = String(new Date().getFullYear());
+    if (!sortedYears.includes(currentYear)) sortedYears.unshift(currentYear);
+
+    const prevYear = yearEl.value;
+    yearEl.innerHTML = `<option value="">All years</option>` + sortedYears.map((y) => `<option value="${y}">${y}</option>`).join("");
+    if ([...yearEl.options].some((o) => o.value === prevYear)) yearEl.value = prevYear;
+
+    const prevDay = dayEl.value;
+    const days = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0"));
+    dayEl.innerHTML = `<option value="">All days</option>` + days.map((d) => `<option value="${d}">${d}</option>`).join("");
+    if ([...dayEl.options].some((o) => o.value === prevDay)) dayEl.value = prevDay;
+  }
+
+  function downloadCsvReport() {
+    const rows = getActiveRows();
+    if (!rows.length) {
+      pushNotification("No records", "No data for the selected date filter.", "warning");
+      return;
+    }
+
+    const header = ["Time", "Temperature", "Humidity", "Wi-Fi", "MQTT", "Condition"];
+    const lines = [header.join(",")];
+    for (const r of rows) {
+      const cells = [r.time, r.temp, r.hum, r.wifi, r.mqtt, r.condition].map((v) => {
+        const s = String(v ?? "");
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      });
+      lines.push(cells.join(","));
+    }
+
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `iot-report-${stamp}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    pushNotification("CSV downloaded", `${rows.length} records (${filterLabel()})`, "info");
+  }
+
+  function downloadPdfReport() {
+    const rows = getActiveRows();
+    if (!rows.length) {
+      pushNotification("No records", "No data for the selected date filter.", "warning");
+      return;
+    }
+    if (!window.jspdf?.jsPDF) {
+      pushNotification("PDF unavailable", "PDF library failed to load. Try CSV instead.", "warning");
+      return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+    doc.setFontSize(14);
+    doc.text("IoT Environment Monitoring — Sensor Report", 40, 36);
+    doc.setFontSize(10);
+    doc.text(`RP-Kigali College | Filter: ${filterLabel()} | Records: ${rows.length}`, 40, 54);
+    doc.text(`Generated: ${rwandaDateTime()}`, 40, 70);
+
+    const body = rows.map((r) => [r.time, r.temp, r.hum, r.wifi, r.mqtt, r.condition]);
+    doc.autoTable({
+      startY: 84,
+      head: [["Time", "Temperature", "Humidity", "Wi-Fi", "MQTT", "Condition"]],
+      body,
+      styles: { fontSize: 8, cellPadding: 4 },
+      headStyles: { fillColor: [21, 101, 192] },
+      alternateRowStyles: { fillColor: [245, 248, 252] },
+    });
+
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    doc.save(`iot-report-${stamp}.pdf`);
+    pushNotification("PDF downloaded", `${rows.length} records (${filterLabel()})`, "info");
+  }
+
+  function clearSavedRecords() {
+    if (!state.history.length) return;
+    if (!confirm("Clear all saved sensor records on this device?")) return;
+    state.history = [];
+    state.filteredHistory = null;
+    state.historyPage = 1;
+    saveHistory();
+    refreshFilterOptions();
+    renderHistoryPage();
+    pushNotification("Records cleared", "Saved history removed from this device", "info");
+  }
+
   function totalHistoryPages() {
-    return Math.max(1, Math.ceil(state.history.length / PAGE_SIZE) || 1);
+    return Math.max(1, Math.ceil(getActiveRows().length / PAGE_SIZE) || 1);
   }
 
   function renderHistoryPage() {
+    const rows = getActiveRows();
     const pages = totalHistoryPages();
     if (state.historyPage > pages) state.historyPage = pages;
     if (state.historyPage < 1) state.historyPage = 1;
 
     const start = (state.historyPage - 1) * PAGE_SIZE;
-    const slice = state.history.slice(start, start + PAGE_SIZE);
+    const slice = rows.slice(start, start + PAGE_SIZE);
 
-    if (!state.history.length) {
-      els.historyBody.innerHTML = '<tr><td colspan="6" class="empty">Waiting for ESP32 MQTT data…</td></tr>';
+    if (!rows.length) {
+      els.historyBody.innerHTML = '<tr><td colspan="6" class="empty">No records for this filter — waiting for ESP32 data…</td></tr>';
     } else {
       els.historyBody.innerHTML = slice
         .map((r) => `<tr><td>${r.time}</td><td>${r.temp}</td><td>${r.hum}</td><td>${r.wifi}</td><td>${r.mqtt}</td><td>${r.condition}</td></tr>`)
@@ -448,11 +641,16 @@
     const info = document.getElementById("recordsPageInfo");
     const prev = document.getElementById("recordsPrev");
     const next = document.getElementById("recordsNext");
+    const csvBtn = document.getElementById("downloadCsvBtn");
+    const pdfBtn = document.getElementById("downloadPdfBtn");
     if (info) {
-      info.textContent = `Page ${state.historyPage} of ${pages} · ${state.history.length} records · ${PAGE_SIZE}/page`;
+      const scope = state.filteredHistory ? `filtered ${rows.length} of ${state.history.length}` : `${state.history.length} saved`;
+      info.textContent = `Page ${state.historyPage} of ${pages} · ${scope} · ${PAGE_SIZE}/page`;
     }
     if (prev) prev.disabled = state.historyPage <= 1;
-    if (next) next.disabled = state.historyPage >= pages || state.history.length === 0;
+    if (next) next.disabled = state.historyPage >= pages || rows.length === 0;
+    if (csvBtn) csvBtn.disabled = rows.length === 0;
+    if (pdfBtn) pdfBtn.disabled = rows.length === 0;
   }
 
   function handleMqttMessage(topic, payload) {
@@ -643,7 +841,17 @@
       renderHistoryPage();
     }
   });
+  document.getElementById("downloadCsvBtn")?.addEventListener("click", downloadCsvReport);
+  document.getElementById("downloadPdfBtn")?.addEventListener("click", downloadPdfReport);
+  document.getElementById("clearRecordsBtn")?.addEventListener("click", clearSavedRecords);
+  document.getElementById("applyFilterBtn")?.addEventListener("click", applyReportFilter);
+  document.getElementById("filterMonth")?.addEventListener("change", () => {
+    const dayEl = document.getElementById("filterDay");
+    if (dayEl && !document.getElementById("filterMonth").value) dayEl.value = "";
+  });
 
+  loadHistory();
+  refreshFilterOptions();
   showView("overview");
   connectMqtt();
   setInterval(watchdog, 1000);
