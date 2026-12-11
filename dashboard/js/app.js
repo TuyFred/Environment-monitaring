@@ -6,6 +6,7 @@
   const HISTORY_KEY = "iot-sensor-records-v1";
   const ALERTS_KEY = "iot-sensor-alerts-v1";
   const NOTIFY_KEY = "iot-sensor-notifications-v1";
+  const LEVEL_KEY = "iot-sensor-prev-level-v1";
   const MAX_ALERTS = 100;
   const MAX_NOTIFICATIONS = 80;
 
@@ -267,22 +268,36 @@
     updateNotifyBadge();
   }
 
-  function saveAlerts() {
+  function writeLocal(key, value) {
     try {
-      localStorage.setItem(ALERTS_KEY, JSON.stringify(state.alerts.slice(0, MAX_ALERTS)));
-    } catch (_) { /* ignore */ }
+      const text = typeof value === "string" ? value : JSON.stringify(value);
+      localStorage.setItem(key, text);
+      return localStorage.getItem(key) === text;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function saveAlerts() {
+    writeLocal(ALERTS_KEY, state.alerts.slice(0, MAX_ALERTS));
   }
 
   function saveNotifications() {
-    try {
-      localStorage.setItem(
-        NOTIFY_KEY,
-        JSON.stringify({
-          unread: state.unread,
-          items: state.notifications.slice(0, MAX_NOTIFICATIONS),
-        })
-      );
-    } catch (_) { /* ignore */ }
+    writeLocal(NOTIFY_KEY, {
+      unread: state.unread,
+      items: state.notifications.slice(0, MAX_NOTIFICATIONS),
+    });
+  }
+
+  function savePreviousLevel() {
+    writeLocal(LEVEL_KEY, state.previousLevel || "NORMAL");
+  }
+
+  function persistAll() {
+    saveHistory();
+    saveAlerts();
+    saveNotifications();
+    savePreviousLevel();
   }
 
   function loadAlertsAndNotifications() {
@@ -312,6 +327,11 @@
       state.notifications = [];
       state.unread = 0;
     }
+
+    try {
+      const lvl = localStorage.getItem(LEVEL_KEY);
+      if (lvl) state.previousLevel = lvl;
+    } catch (_) { /* ignore */ }
   }
 
   function pushNotification(title, message, kind) {
@@ -471,6 +491,7 @@
       addAlert("TEMPERATURE WARNING", temp.toFixed(1), "Entered warning range 30–35°C", "warning");
     }
     state.previousLevel = level;
+    savePreviousLevel();
 
     updateHardware(wifi, mqttStatus, level);
     pushAllTemp(timeLabel, temp);
@@ -486,7 +507,7 @@
       condition: level,
     });
     if (state.history.length > MAX_ROWS) state.history.length = MAX_ROWS;
-    saveHistory();
+    persistAll();
     refreshFilterOptions();
     renderHistoryPage();
   }
@@ -505,11 +526,7 @@
   }
 
   function saveHistory() {
-    try {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history.slice(0, MAX_ROWS)));
-    } catch (_) {
-      /* quota / private mode */
-    }
+    writeLocal(HISTORY_KEY, state.history.slice(0, MAX_ROWS));
   }
 
   function parseRecordDate(r) {
@@ -710,7 +727,7 @@
     state.history = [];
     state.filteredHistory = null;
     state.historyPage = 1;
-    saveHistory();
+    persistAll();
     refreshFilterOptions();
     renderHistoryPage();
     pushNotification("Records cleared", "Saved history removed from this device", "info");
@@ -1011,6 +1028,13 @@
   loadAlertsAndNotifications();
   initCalendarYears();
   refreshFilterOptions();
+
+  window.addEventListener("pagehide", persistAll);
+  window.addEventListener("beforeunload", persistAll);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") persistAll();
+  });
+
   showView("overview");
   connectMqtt();
   setInterval(watchdog, 1000);
