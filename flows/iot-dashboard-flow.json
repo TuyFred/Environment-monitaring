@@ -995,8 +995,8 @@
     "type": "function",
     "z": "tab_main",
     "name": "Process Temperature Alerts",
-    "func": "function kigaliDateTime(d) {\n  d = d || new Date();\n  return new Intl.DateTimeFormat('en-GB', {\n    timeZone: 'Africa/Kigali',\n    day: '2-digit', month: '2-digit', year: 'numeric',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false\n  }).format(d);\n}\nfunction kigaliTime(d) {\n  d = d || new Date();\n  return new Intl.DateTimeFormat('en-GB', {\n    timeZone: 'Africa/Kigali',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false\n  }).format(d);\n}\n\nconst data = msg.payload;\nconst t = data.temperature;\nconst level = data.tempLevel;\nconst now = new Date();\n\nlet alerts = flow.get('alertHistory') || [];\nconst previous = flow.get('previousTempLevel') || 'NORMAL';\n\nlet alertPayload;\n\nif (level === 'CRITICAL') {\n    alertPayload = {\n        state: 'CRITICAL',\n        title: 'CRITICAL TEMPERATURE ALERT',\n        temperature: t,\n        datetime: kigaliDateTime(now),\n        status: 'ACTIVE',\n        color: '#c62828',\n        message: 'Temperature is ' + t + '°C (above 35°C)'\n    };\n\n    if (previous !== 'CRITICAL') {\n        alerts.unshift({\n            time: kigaliDateTime(now),\n            type: 'CRITICAL',\n            temperature: t,\n            message: 'CRITICAL TEMPERATURE ALERT — ' + t + '°C'\n        });\n    }\n} else if (level === 'WARNING') {\n    alertPayload = {\n        state: 'WARNING',\n        title: 'TEMPERATURE WARNING',\n        temperature: t,\n        datetime: kigaliDateTime(now),\n        status: 'WARNING',\n        color: '#f9a825',\n        message: 'Temperature is ' + t + '°C (30–35°C range)'\n    };\n} else {\n    alertPayload = {\n        state: 'NORMAL',\n        title: 'NORMAL STATUS',\n        temperature: t,\n        datetime: kigaliDateTime(now),\n        status: 'CLEAR',\n        color: '#2e7d32',\n        message: 'Temperature is ' + t + '°C (within safe range ≤ 35°C)'\n    };\n\n    if (previous === 'CRITICAL') {\n        alerts.unshift({\n            time: kigaliDateTime(now),\n            type: 'CLEARED',\n            temperature: t,\n            message: 'Alert cleared — temperature returned to ' + t + '°C'\n        });\n    }\n}\n\nif (alerts.length > 50) {\n    alerts = alerts.slice(0, 50);\n}\n\nflow.set('alertHistory', alerts);\nflow.set('previousTempLevel', level);\nflow.set('currentAlert', alertPayload);\n\nconst panelMsg = { payload: alertPayload };\nconst histMsg = { payload: alerts };\n\nlet notifyMsg = null;\nif (previous !== level) {\n    notifyMsg = {\n        payload: alertPayload.title + ' — ' + t + '°C',\n        topic: alertPayload.title,\n        color: level === 'CRITICAL' ? 'error' : (level === 'WARNING' ? 'warning' : 'success')\n    };\n}\n\nreturn [panelMsg, histMsg, notifyMsg];\n",
-    "outputs": 3,
+    "func": "function kigaliDateTime(d) {\n  d = d || new Date();\n  return new Intl.DateTimeFormat('en-GB', {\n    timeZone: 'Africa/Kigali',\n    day: '2-digit', month: '2-digit', year: 'numeric',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false\n  }).format(d);\n}\nfunction kigaliTime(d) {\n  d = d || new Date();\n  return new Intl.DateTimeFormat('en-GB', {\n    timeZone: 'Africa/Kigali',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false\n  }).format(d);\n}\n\nconst data = msg.payload;\nconst t = data.temperature;\nconst level = data.tempLevel;\nconst now = new Date();\n\nlet alerts = flow.get('alertHistory') || [];\nconst previous = flow.get('previousTempLevel') || 'NORMAL';\n\nlet alertPayload;\n\nif (level === 'CRITICAL') {\n    alertPayload = {\n        state: 'CRITICAL',\n        title: 'CRITICAL TEMPERATURE ALERT',\n        temperature: t,\n        datetime: kigaliDateTime(now),\n        status: 'ACTIVE',\n        color: '#c62828',\n        message: 'Temperature is ' + t + '°C (above 35°C)'\n    };\n} else if (level === 'WARNING') {\n    alertPayload = {\n        state: 'WARNING',\n        title: 'TEMPERATURE WARNING',\n        temperature: t,\n        datetime: kigaliDateTime(now),\n        status: 'WARNING',\n        color: '#f9a825',\n        message: 'Temperature is ' + t + '°C (30–35°C range)'\n    };\n} else {\n    alertPayload = {\n        state: 'NORMAL',\n        title: 'NORMAL STATUS',\n        temperature: t,\n        datetime: kigaliDateTime(now),\n        status: 'CLEAR',\n        color: '#2e7d32',\n        message: 'Temperature is ' + t + '°C (within safe range ≤ 35°C)'\n    };\n}\n\nif (previous !== level) {\n    alerts.unshift({\n        time: kigaliDateTime(now),\n        type: level === 'NORMAL' && previous === 'CRITICAL' ? 'CLEARED' : level,\n        temperature: t,\n        message: alertPayload.title + ' — ' + t + '°C (was ' + previous + ')'\n    });\n}\n\nif (alerts.length > 200) {\n    alerts = alerts.slice(0, 200);\n}\n\nflow.set('alertHistory', alerts);\nflow.set('previousTempLevel', level);\nflow.set('currentAlert', alertPayload);\n\nconst panelMsg = { payload: alertPayload };\nconst histMsg = { payload: alerts };\nconst fileMsg = { payload: JSON.stringify(alerts, null, 2) };\n\nlet notifyMsg = null;\nif (previous !== level) {\n    notifyMsg = {\n        payload: alertPayload.title + ' — ' + t + '°C',\n        topic: alertPayload.title,\n        color: level === 'CRITICAL' ? 'error' : (level === 'WARNING' ? 'warning' : 'success')\n    };\n}\n\nreturn [panelMsg, histMsg, notifyMsg, fileMsg];\n",
+    "outputs": 4,
     "timeout": "",
     "noerr": 0,
     "initialize": "",
@@ -1013,6 +1013,9 @@
       ],
       [
         "ui_notify_critical"
+      ],
+      [
+        "file_save_alerts"
       ]
     ]
   },
@@ -1386,5 +1389,91 @@
       []
     ],
     "z": "tab_main"
+  },
+  {
+    "id": "file_save_alerts",
+    "type": "file",
+    "z": "tab_main",
+    "name": "Save alert-history.json",
+    "filename": "C:/Users/USER/.node-red/alert-history.json",
+    "filenameType": "str",
+    "appendNewline": false,
+    "createDir": true,
+    "overwriteFile": "true",
+    "encoding": "utf8",
+    "x": 1560,
+    "y": 320,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "inject_load_alerts",
+    "type": "inject",
+    "z": "tab_main",
+    "name": "Load saved alerts on start",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.6,
+    "topic": "load-alerts",
+    "payload": "",
+    "payloadType": "date",
+    "x": 230,
+    "y": 660,
+    "wires": [
+      [
+        "file_load_alerts"
+      ]
+    ]
+  },
+  {
+    "id": "file_load_alerts",
+    "type": "file in",
+    "z": "tab_main",
+    "name": "Read alert-history.json",
+    "filename": "C:/Users/USER/.node-red/alert-history.json",
+    "filenameType": "str",
+    "format": "utf8",
+    "chunk": false,
+    "sendError": false,
+    "encoding": "utf8",
+    "allProps": false,
+    "x": 490,
+    "y": 660,
+    "wires": [
+      [
+        "fn_restore_alerts"
+      ]
+    ]
+  },
+  {
+    "id": "fn_restore_alerts",
+    "type": "function",
+    "z": "tab_main",
+    "name": "Restore Alerts to UI",
+    "func": "let alerts = [];\ntry {\n  const raw = msg.payload;\n  if (typeof raw === 'string' && raw.trim()) alerts = JSON.parse(raw);\n  else if (Array.isArray(raw)) alerts = raw;\n} catch (e) {\n  alerts = [];\n}\nif (!Array.isArray(alerts)) alerts = [];\nif (alerts.length > 200) alerts = alerts.slice(0, 200);\nflow.set('alertHistory', alerts);\nmsg.payload = alerts;\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 750,
+    "y": 660,
+    "wires": [
+      [
+        "ui_alert_history"
+      ]
+    ]
   }
 ]

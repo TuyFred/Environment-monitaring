@@ -4,6 +4,10 @@
   const MAX_ROWS = 1000;
   const PAGE_SIZE = 20;
   const HISTORY_KEY = "iot-sensor-records-v1";
+  const ALERTS_KEY = "iot-sensor-alerts-v1";
+  const NOTIFY_KEY = "iot-sensor-notifications-v1";
+  const MAX_ALERTS = 100;
+  const MAX_NOTIFICATIONS = 80;
 
   const els = {
     tempValue: document.getElementById("tempValue"),
@@ -262,6 +266,53 @@
     updateNotifyBadge();
   }
 
+  function saveAlerts() {
+    try {
+      localStorage.setItem(ALERTS_KEY, JSON.stringify(state.alerts.slice(0, MAX_ALERTS)));
+    } catch (_) { /* ignore */ }
+  }
+
+  function saveNotifications() {
+    try {
+      localStorage.setItem(
+        NOTIFY_KEY,
+        JSON.stringify({
+          unread: state.unread,
+          items: state.notifications.slice(0, MAX_NOTIFICATIONS),
+        })
+      );
+    } catch (_) { /* ignore */ }
+  }
+
+  function loadAlertsAndNotifications() {
+    try {
+      const rawAlerts = localStorage.getItem(ALERTS_KEY);
+      if (rawAlerts) {
+        const parsed = JSON.parse(rawAlerts);
+        if (Array.isArray(parsed)) state.alerts = parsed.slice(0, MAX_ALERTS);
+      }
+    } catch (_) {
+      state.alerts = [];
+    }
+
+    try {
+      const rawNotify = localStorage.getItem(NOTIFY_KEY);
+      if (rawNotify) {
+        const parsed = JSON.parse(rawNotify);
+        if (Array.isArray(parsed?.items)) {
+          state.notifications = parsed.items.slice(0, MAX_NOTIFICATIONS);
+          state.unread = Number(parsed.unread) || state.notifications.filter((n) => n.unread).length;
+        } else if (Array.isArray(parsed)) {
+          state.notifications = parsed.slice(0, MAX_NOTIFICATIONS);
+          state.unread = state.notifications.filter((n) => n.unread).length;
+        }
+      }
+    } catch (_) {
+      state.notifications = [];
+      state.unread = 0;
+    }
+  }
+
   function pushNotification(title, message, kind) {
     state.notifications.unshift({
       title,
@@ -270,25 +321,31 @@
       time: rwandaDateTime(),
       unread: true,
     });
-    if (state.notifications.length > 40) state.notifications.pop();
+    if (state.notifications.length > MAX_NOTIFICATIONS) {
+      state.notifications.length = MAX_NOTIFICATIONS;
+    }
     state.unread += 1;
+    saveNotifications();
     renderNotifications();
   }
 
   function markAllRead() {
     state.notifications.forEach((n) => { n.unread = false; });
     state.unread = 0;
+    saveNotifications();
     renderNotifications();
   }
 
   function addAlert(type, temperature, message, kind) {
     state.alerts.unshift({
       time: rwandaDateTime(),
+      ts: new Date().toISOString(),
       type,
       temperature,
       message,
     });
-    if (state.alerts.length > 30) state.alerts.pop();
+    if (state.alerts.length > MAX_ALERTS) state.alerts.length = MAX_ALERTS;
+    saveAlerts();
     pushNotification(type, `${message} (${temperature}°C)`, kind || "critical");
   }
 
@@ -851,6 +908,7 @@
   });
 
   loadHistory();
+  loadAlertsAndNotifications();
   refreshFilterOptions();
   showView("overview");
   connectMqtt();
