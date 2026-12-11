@@ -65,6 +65,7 @@
     filterYear: "",
     filterMonth: "",
     filterDay: "",
+    filterMode: "", // "" | "day" | "month"
     alerts: [],
     notifications: [],
     unread: 0,
@@ -544,58 +545,99 @@
   }
 
   function filterLabel() {
-    const y = state.filterYear || "all years";
-    const m = state.filterMonth || "all months";
-    const d = state.filterDay || "all days";
-    return `${y} / ${m} / ${d}`;
+    if (!state.filterMode) return "all";
+    if (state.filterMode === "month") return `${state.filterYear}-${state.filterMonth}`;
+    return `${state.filterYear}-${state.filterMonth}-${state.filterDay}`;
   }
 
-  function applyReportFilter() {
-    const yearEl = document.getElementById("filterYear");
-    const monthEl = document.getElementById("filterMonth");
-    const dayEl = document.getElementById("filterDay");
-    state.filterYear = yearEl?.value || "";
-    state.filterMonth = monthEl?.value || "";
-    state.filterDay = dayEl?.value || "";
+  function updateCalLabel() {
+    const label = document.getElementById("calSelectedLabel");
+    if (!label) return;
+    if (!state.filterMode) {
+      label.textContent = "Date";
+      return;
+    }
+    if (state.filterMode === "month") {
+      label.textContent = `${state.filterYear}-${state.filterMonth}`;
+      return;
+    }
+    label.textContent = `${state.filterYear}-${state.filterMonth}-${state.filterDay}`;
+  }
 
-    if (!state.filterYear && !state.filterMonth && !state.filterDay) {
+  function applyCalendarFilter() {
+    if (!state.filterMode) {
       state.filteredHistory = null;
     } else {
       state.filteredHistory = state.history.filter((r) => {
         const p = recordParts(r);
         if (!p) return false;
-        if (state.filterYear && p.year !== state.filterYear) return false;
-        if (state.filterMonth && p.month !== state.filterMonth) return false;
-        if (state.filterDay && p.day !== state.filterDay) return false;
+        if (p.year !== state.filterYear || p.month !== state.filterMonth) return false;
+        if (state.filterMode === "day" && p.day !== state.filterDay) return false;
         return true;
       });
     }
     state.historyPage = 1;
+    updateCalLabel();
     renderHistoryPage();
   }
 
-  function refreshFilterOptions() {
-    const yearEl = document.getElementById("filterYear");
-    const dayEl = document.getElementById("filterDay");
-    if (!yearEl || !dayEl) return;
+  function daysInMonth(year, month) {
+    return new Date(Number(year), Number(month), 0).getDate();
+  }
 
-    const years = new Set();
-    for (const r of state.history) {
-      const p = recordParts(r);
-      if (p?.year) years.add(p.year);
+  function mondayFirstWeekday(year, month) {
+    const jsDay = new Date(Number(year), Number(month) - 1, 1).getDay();
+    return (jsDay + 6) % 7;
+  }
+
+  function renderCalendarDays() {
+    const yearEl = document.getElementById("calYear");
+    const monthEl = document.getElementById("calMonth");
+    const daysEl = document.getElementById("calDays");
+    if (!yearEl || !monthEl || !daysEl) return;
+
+    const year = yearEl.value;
+    const month = monthEl.value;
+    const total = daysInMonth(year, month);
+    const offset = mondayFirstWeekday(year, month);
+    const cells = [];
+
+    for (let i = 0; i < offset; i += 1) {
+      cells.push('<button type="button" disabled></button>');
     }
-    const sortedYears = Array.from(years).sort((a, b) => b.localeCompare(a));
-    const currentYear = String(new Date().getFullYear());
-    if (!sortedYears.includes(currentYear)) sortedYears.unshift(currentYear);
+    for (let d = 1; d <= total; d += 1) {
+      const day = String(d).padStart(2, "0");
+      const selected =
+        state.filterMode === "day" &&
+        state.filterYear === year &&
+        state.filterMonth === month &&
+        state.filterDay === day
+          ? " selected"
+          : "";
+      cells.push(`<button type="button" data-day="${day}" class="${selected.trim()}">${d}</button>`);
+    }
+    daysEl.innerHTML = cells.join("");
+  }
 
-    const prevYear = yearEl.value;
-    yearEl.innerHTML = `<option value="">All years</option>` + sortedYears.map((y) => `<option value="${y}">${y}</option>`).join("");
-    if ([...yearEl.options].some((o) => o.value === prevYear)) yearEl.value = prevYear;
+  function initCalendarYears() {
+    const yearEl = document.getElementById("calYear");
+    const monthEl = document.getElementById("calMonth");
+    if (!yearEl || !monthEl) return;
 
-    const prevDay = dayEl.value;
-    const days = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0"));
-    dayEl.innerHTML = `<option value="">All days</option>` + days.map((d) => `<option value="${d}">${d}</option>`).join("");
-    if ([...dayEl.options].some((o) => o.value === prevDay)) dayEl.value = prevDay;
+    const now = new Date();
+    const years = [];
+    for (let y = 2030; y >= 2020; y -= 1) years.push(String(y));
+    yearEl.innerHTML = years.map((y) => `<option value="${y}">${y}</option>`).join("");
+
+    const currentYear = String(now.getFullYear());
+    yearEl.value = years.includes(currentYear) ? currentYear : "2030";
+    monthEl.value = String(now.getMonth() + 1).padStart(2, "0");
+    renderCalendarDays();
+  }
+
+  function refreshFilterOptions() {
+    renderCalendarDays();
+    updateCalLabel();
   }
 
   function downloadCsvReport() {
@@ -901,14 +943,73 @@
   document.getElementById("downloadCsvBtn")?.addEventListener("click", downloadCsvReport);
   document.getElementById("downloadPdfBtn")?.addEventListener("click", downloadPdfReport);
   document.getElementById("clearRecordsBtn")?.addEventListener("click", clearSavedRecords);
-  document.getElementById("applyFilterBtn")?.addEventListener("click", applyReportFilter);
-  document.getElementById("filterMonth")?.addEventListener("change", () => {
-    const dayEl = document.getElementById("filterDay");
-    if (dayEl && !document.getElementById("filterMonth").value) dayEl.value = "";
+
+  const calToggle = document.getElementById("calendarToggle");
+  const calPanel = document.getElementById("calendarPanel");
+  calToggle?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = calPanel?.hasAttribute("hidden");
+    if (!calPanel) return;
+    if (open) {
+      calPanel.removeAttribute("hidden");
+      calToggle.classList.add("open");
+      renderCalendarDays();
+    } else {
+      calPanel.setAttribute("hidden", "");
+      calToggle.classList.remove("open");
+    }
+  });
+
+  document.getElementById("calYear")?.addEventListener("change", renderCalendarDays);
+  document.getElementById("calMonth")?.addEventListener("change", renderCalendarDays);
+
+  document.getElementById("calDays")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-day]");
+    if (!btn) return;
+    state.filterYear = document.getElementById("calYear").value;
+    state.filterMonth = document.getElementById("calMonth").value;
+    state.filterDay = btn.getAttribute("data-day");
+    state.filterMode = "day";
+    applyCalendarFilter();
+    renderCalendarDays();
+    calPanel?.setAttribute("hidden", "");
+    calToggle?.classList.remove("open");
+  });
+
+  document.getElementById("calWholeMonth")?.addEventListener("click", () => {
+    state.filterYear = document.getElementById("calYear").value;
+    state.filterMonth = document.getElementById("calMonth").value;
+    state.filterDay = "";
+    state.filterMode = "month";
+    applyCalendarFilter();
+    renderCalendarDays();
+    calPanel?.setAttribute("hidden", "");
+    calToggle?.classList.remove("open");
+  });
+
+  document.getElementById("calClear")?.addEventListener("click", () => {
+    state.filterYear = "";
+    state.filterMonth = "";
+    state.filterDay = "";
+    state.filterMode = "";
+    applyCalendarFilter();
+    renderCalendarDays();
+    calPanel?.setAttribute("hidden", "");
+    calToggle?.classList.remove("open");
+  });
+
+  document.addEventListener("click", (e) => {
+    const picker = document.getElementById("calPicker");
+    if (!picker || !calPanel || calPanel.hasAttribute("hidden")) return;
+    if (!picker.contains(e.target)) {
+      calPanel.setAttribute("hidden", "");
+      calToggle?.classList.remove("open");
+    }
   });
 
   loadHistory();
   loadAlertsAndNotifications();
+  initCalendarYears();
   refreshFilterOptions();
   showView("overview");
   connectMqtt();

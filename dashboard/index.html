@@ -265,43 +265,46 @@
 
         <section class="view" id="view-records" data-title="Sensor Records" hidden>
           <div class="records-toolbar">
-            <p class="records-hint">Saved on this device. Choose year / month / day, then download CSV or PDF. Anyone can open the live dashboard link for live data.</p>
-            <div class="records-actions">
-              <button type="button" id="downloadCsvBtn" class="pager-btn accent-btn">Download CSV</button>
-              <button type="button" id="downloadPdfBtn" class="pager-btn accent-btn">Download PDF</button>
-              <button type="button" id="clearRecordsBtn" class="pager-btn">Clear saved</button>
+            <div class="cal-picker" id="calPicker">
+              <button type="button" id="calendarToggle" class="cal-icon-btn" aria-label="Open calendar" title="Calendar">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                  <path d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2zm13 8H6v10h14V10zm-2-4H6v2h12V6z"/>
+                </svg>
+                <span id="calSelectedLabel">Date</span>
+              </button>
+              <div class="cal-panel" id="calendarPanel" hidden>
+                <div class="cal-row">
+                  <select id="calYear" aria-label="Year"></select>
+                  <select id="calMonth" aria-label="Month">
+                    <option value="01">January</option>
+                    <option value="02">February</option>
+                    <option value="03">March</option>
+                    <option value="04">April</option>
+                    <option value="05">May</option>
+                    <option value="06">June</option>
+                    <option value="07">July</option>
+                    <option value="08">August</option>
+                    <option value="09">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                  </select>
+                </div>
+                <div class="cal-weekdays">
+                  <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+                </div>
+                <div class="cal-days" id="calDays"></div>
+                <div class="cal-actions">
+                  <button type="button" id="calWholeMonth" class="pager-btn">Month</button>
+                  <button type="button" id="calClear" class="pager-btn">Clear</button>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="report-filters">
-            <label>
-              <span>Year</span>
-              <select id="filterYear"></select>
-            </label>
-            <label>
-              <span>Month</span>
-              <select id="filterMonth">
-                <option value="">All months</option>
-                <option value="01">January</option>
-                <option value="02">February</option>
-                <option value="03">March</option>
-                <option value="04">April</option>
-                <option value="05">May</option>
-                <option value="06">June</option>
-                <option value="07">July</option>
-                <option value="08">August</option>
-                <option value="09">September</option>
-                <option value="10">October</option>
-                <option value="11">November</option>
-                <option value="12">December</option>
-              </select>
-            </label>
-            <label>
-              <span>Day</span>
-              <select id="filterDay">
-                <option value="">All days</option>
-              </select>
-            </label>
-            <button type="button" id="applyFilterBtn" class="pager-btn">Apply filter</button>
+            <div class="records-actions">
+              <button type="button" id="downloadCsvBtn" class="pager-btn accent-btn">CSV</button>
+              <button type="button" id="downloadPdfBtn" class="pager-btn accent-btn">PDF</button>
+              <button type="button" id="clearRecordsBtn" class="pager-btn">Clear</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -332,7 +335,6 @@
             <strong id="alertTitlePage">NORMAL STATUS</strong>
             <span id="alertDetailPage"></span>
           </div>
-          <p class="records-hint" style="margin-bottom:10px;">Alerts are saved on this device and stay after refresh.</p>
           <ul class="alert-list" id="alertList">
             <li class="empty">No alerts yet</li>
           </ul>

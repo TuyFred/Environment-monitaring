@@ -695,47 +695,119 @@ html[data-theme="light"] .sidebar {
   margin-bottom: 12px;
 }
 
-.records-hint {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.82rem;
-  max-width: 520px;
-}
-
 .records-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.report-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: end;
-  margin-bottom: 12px;
-  padding: 12px;
+.cal-picker {
+  position: relative;
+}
+
+.cal-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   border: 1px solid var(--line);
-  border-radius: 12px;
   background: var(--card);
-}
-
-.report-filters label {
-  display: grid;
-  gap: 4px;
-  font-size: 0.75rem;
-  color: var(--muted);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.85rem;
   font-weight: 600;
+  cursor: pointer;
 }
 
-.report-filters select {
-  min-width: 120px;
+.cal-icon-btn:hover,
+.cal-icon-btn.open {
+  border-color: rgba(66, 165, 245, 0.55);
+  color: #42a5f5;
+}
+
+.cal-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  width: 280px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.cal-row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cal-row select {
+  width: 100%;
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--text);
-  border-radius: 10px;
-  padding: 8px 10px;
+  border-radius: 8px;
+  padding: 8px;
   font: inherit;
+  font-size: 0.82rem;
+}
+
+.cal-weekdays,
+.cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-weekdays span {
+  text-align: center;
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 4px 0;
+}
+
+.cal-days button {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  border-radius: 8px;
+  aspect-ratio: 1;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.cal-days button:hover:not(:disabled) {
+  background: rgba(66, 165, 245, 0.15);
+}
+
+.cal-days button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.cal-days button.selected {
+  background: #1565c0;
+  color: #fff;
+  font-weight: 700;
+}
+
+.cal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cal-actions .pager-btn {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: 0.78rem;
 }
 
 .pager-btn.accent-btn {
