@@ -1,7 +1,8 @@
 (() => {
   const OFFLINE_MS = 15000;
   const MAX_POINTS = 40;
-  const MAX_ROWS = 50;
+  const MAX_ROWS = 200;
+  const PAGE_SIZE = 20;
 
   const els = {
     tempValue: document.getElementById("tempValue"),
@@ -54,6 +55,7 @@
     lastSeen: 0,
     previousLevel: "NORMAL",
     history: [],
+    historyPage: 1,
     alerts: [],
     notifications: [],
     unread: 0,
@@ -420,9 +422,37 @@
       condition: level,
     });
     if (state.history.length > MAX_ROWS) state.history.pop();
-    els.historyBody.innerHTML = state.history
-      .map((r) => `<tr><td>${r.time}</td><td>${r.temp}</td><td>${r.hum}</td><td>${r.wifi}</td><td>${r.mqtt}</td><td>${r.condition}</td></tr>`)
-      .join("");
+    renderHistoryPage();
+  }
+
+  function totalHistoryPages() {
+    return Math.max(1, Math.ceil(state.history.length / PAGE_SIZE) || 1);
+  }
+
+  function renderHistoryPage() {
+    const pages = totalHistoryPages();
+    if (state.historyPage > pages) state.historyPage = pages;
+    if (state.historyPage < 1) state.historyPage = 1;
+
+    const start = (state.historyPage - 1) * PAGE_SIZE;
+    const slice = state.history.slice(start, start + PAGE_SIZE);
+
+    if (!state.history.length) {
+      els.historyBody.innerHTML = '<tr><td colspan="6" class="empty">Waiting for ESP32 MQTT data…</td></tr>';
+    } else {
+      els.historyBody.innerHTML = slice
+        .map((r) => `<tr><td>${r.time}</td><td>${r.temp}</td><td>${r.hum}</td><td>${r.wifi}</td><td>${r.mqtt}</td><td>${r.condition}</td></tr>`)
+        .join("");
+    }
+
+    const info = document.getElementById("recordsPageInfo");
+    const prev = document.getElementById("recordsPrev");
+    const next = document.getElementById("recordsNext");
+    if (info) {
+      info.textContent = `Page ${state.historyPage} of ${pages} · ${state.history.length} records · ${PAGE_SIZE}/page`;
+    }
+    if (prev) prev.disabled = state.historyPage <= 1;
+    if (next) next.disabled = state.historyPage >= pages || state.history.length === 0;
   }
 
   function handleMqttMessage(topic, payload) {
@@ -601,8 +631,22 @@
   els.brokerUrl.value = defaultBrokerUrl();
   document.getElementById("reconnectBtn").onclick = () => connectMqtt();
 
+  document.getElementById("recordsPrev")?.addEventListener("click", () => {
+    if (state.historyPage > 1) {
+      state.historyPage -= 1;
+      renderHistoryPage();
+    }
+  });
+  document.getElementById("recordsNext")?.addEventListener("click", () => {
+    if (state.historyPage < totalHistoryPages()) {
+      state.historyPage += 1;
+      renderHistoryPage();
+    }
+  });
+
   showView("overview");
   connectMqtt();
   setInterval(watchdog, 1000);
   renderNotifications();
+  renderHistoryPage();
 })();
