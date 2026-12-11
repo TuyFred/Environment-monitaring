@@ -295,14 +295,14 @@
           <div class="settings-card">
             <h3>MQTT Connection</h3>
             <label class="field">
-              <span>MQTT WebSocket URL (phone / Vercel)</span>
+              <span>MQTT WebSocket URL (live data)</span>
               <input id="brokerUrl" value="wss://broker.emqx.io:8084/mqtt" />
             </label>
             <p class="hint">
-              No username / password.<br>
-              <strong>Vercel / phone:</strong> use <code>wss://broker.emqx.io:8084/mqtt</code><br>
-              <strong>Local PC only:</strong> use <code>ws://127.0.0.1:5500/ws</code><br>
-              ESP32 TCP broker host: <code>broker.emqx.io</code> port <code>1883</code>
+              No username / password. ESP32 and this dashboard must use the same broker.<br>
+              <strong>Recommended (live device / Vercel / phone):</strong><br>
+              <code>wss://broker.emqx.io:8084/mqtt</code><br>
+              ESP32: <code>broker.emqx.io</code> port <code>1883</code>
             </p>
             <button class="primary-btn" id="reconnectBtn" type="button">Reconnect</button>
             <div class="drawer-status">

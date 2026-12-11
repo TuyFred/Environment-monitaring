@@ -9,8 +9,8 @@
   {
     "id": "mqtt_broker_cfg",
     "type": "mqtt-broker",
-    "name": "Local MQTT Broker (No Auth)",
-    "broker": "127.0.0.1",
+    "name": "EMQX Public (No Auth)",
+    "broker": "broker.emqx.io",
     "port": "1883",
     "clientid": "nodered-iot-dashboard",
     "autoConnect": true,

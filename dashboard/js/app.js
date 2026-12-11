@@ -481,10 +481,10 @@
   const isLocalHost = /^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
 
   function defaultBrokerUrl() {
-    const saved = localStorage.getItem("iot-mqtt-url");
+    const saved = localStorage.getItem("iot-mqtt-url-v2");
     if (saved) return saved;
-    // Vercel / phone (HTTPS) → public MQTT WebSocket (no user/pass)
-    // Local PC → Node bridge to Mosquitto
+    // Local PC: use Node bridge (server.js → broker.emqx.io) for reliable live data
+    // Vercel / phone HTTPS: connect directly to public MQTT WebSocket
     return isLocalHost ? LOCAL_BRIDGE : CLOUD_MQTT_WSS;
   }
 
@@ -570,7 +570,7 @@
     disconnectAll();
     const url = (els.brokerUrl.value || "").trim() || defaultBrokerUrl();
     els.brokerUrl.value = url;
-    localStorage.setItem("iot-mqtt-url", url);
+    localStorage.setItem("iot-mqtt-url-v2", url);
     setMqttUi(false, "connecting");
 
     if (isBridgeUrl(url)) connectBridge(url);

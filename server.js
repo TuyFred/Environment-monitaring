@@ -9,7 +9,9 @@ const { WebSocketServer } = require("ws");
 const mqtt = require("mqtt");
 
 const PORT = 5500;
-const MQTT_URL = process.env.MQTT_URL || "mqtt://127.0.0.1:1883";
+// Default: public EMQX (same as ESP32 firmware) — live DHT11 data, no user/pass
+// Override local Mosquitto with: set MQTT_URL=mqtt://127.0.0.1:1883
+const MQTT_URL = process.env.MQTT_URL || "mqtt://broker.emqx.io:1883";
 const ROOT = path.join(__dirname, "dashboard");
 const TOPIC = "rpcollege/esp32/#";
 
