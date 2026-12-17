@@ -1033,27 +1033,14 @@
     return "desktop";
   }
 
-  function isIosSafari() {
-    const ua = navigator.userAgent || "";
-    return phoneKind() === "iphone" && /safari/i.test(ua) && !/crios|fxios|edgios|opios|instagram|fbav|line\//i.test(ua);
-  }
-
-  function publicAppUrl() {
-    if (location.protocol === "https:" && !/localhost|127\.0\.0\.1/i.test(location.hostname)) {
-      return location.origin + "/";
-    }
-    return "https://iot-environmental-monitoring-system.vercel.app/";
+  function iphoneInstallUrl() {
+    return "DHT11-Monitor.mobileconfig";
   }
 
   function fillInstallSteps(items) {
     const list = document.getElementById("installSteps");
     if (!list) return;
     list.innerHTML = items.map((step) => `<li>${step}</li>`).join("");
-  }
-
-  function installHelpText(platform) {
-    if (platform === "iphone") return "";
-    return "1. Open this page in Chrome.\n2. Tap Install, or open the menu and choose Install app.\n3. Open DHT11 Monitor from your home screen. Live data works the same as the website.";
   }
 
   function setInstallStatus(text) {
@@ -1068,63 +1055,41 @@
     const shareBtn = document.getElementById("iosShareBtn");
     const steps = document.getElementById("installSteps");
     if (platform === "iphone") {
-      if (title) title.textContent = "Add DHT11 to iPhone";
-      if (isIosSafari()) {
-        fillInstallSteps([
-          "Tap Add to iPhone below, or tap the Safari Share button.",
-          "Choose Add to Home Screen.",
-          "Tap Add. Open the DHT11 icon. Temperature and humidity stay live.",
-        ]);
-        if (help) help.textContent = "";
-        if (shareBtn) shareBtn.hidden = false;
-      } else if (phoneKind() === "iphone") {
-        fillInstallSteps([
-          "This browser cannot install the app.",
-          "Copy the link and open it in Safari.",
-          "In Safari tap Share, then Add to Home Screen.",
-        ]);
-        if (help) help.textContent = publicAppUrl();
-        if (shareBtn) {
-          shareBtn.hidden = false;
-          shareBtn.textContent = "Copy Safari link";
-        }
-      } else {
-        fillInstallSteps([
-          "On iPhone, open this link in Safari:",
-          publicAppUrl(),
-          "Tap Share, then Add to Home Screen, then open the DHT11 icon.",
-        ]);
-        if (help) help.textContent = "";
-        if (shareBtn) {
-          shareBtn.hidden = false;
-          shareBtn.textContent = "Copy iPhone link";
-        }
+      if (title) title.textContent = "Install DHT11 on iPhone";
+      fillInstallSteps([
+        "DHT11-Monitor.mobileconfig is downloading.",
+        "Open that file on the iPhone and tap Install.",
+        "Open the DHT11 icon. Live temperature runs inside the app.",
+      ]);
+      if (help) help.textContent = "";
+      if (shareBtn) {
+        shareBtn.hidden = false;
+        shareBtn.textContent = "Install app";
       }
     } else {
-      if (title) title.textContent = "Android app";
+      if (title) title.textContent = "Install DHT11 on Android";
       if (steps) steps.innerHTML = "";
-      if (help) help.textContent = installHelpText(platform);
-      if (shareBtn) shareBtn.hidden = true;
+      if (help) help.textContent = "Tap Install app, then confirm. Open DHT11 Monitor from the home screen. Live data runs inside the app.";
+      if (shareBtn) {
+        shareBtn.hidden = false;
+        shareBtn.textContent = "Install app";
+      }
     }
     if (sheet) sheet.hidden = false;
   }
 
-  async function shareToIphone() {
-    const url = publicAppUrl();
-    if (isIosSafari() && navigator.share) {
-      try {
-        await navigator.share({ title: "DHT11 Monitor", url });
-        return;
-      } catch (err) {
-        if (err && err.name === "AbortError") return;
-      }
+  function startIphoneInstall() {
+    const url = iphoneInstallUrl();
+    if (phoneKind() === "iphone") {
+      window.location.assign(url);
+      return;
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      setInstallStatus("Link copied. Open it in Safari, then Add to Home Screen.");
-    } catch (_) {
-      setInstallStatus(url);
-    }
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "DHT11-Monitor.mobileconfig";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }
 
   async function downloadApp(platform) {
@@ -1134,17 +1099,18 @@
     }
 
     if (platform === "iphone") {
-      showInstallSheet("iphone");
+      startIphoneInstall();
+      if (phoneKind() !== "iphone") showInstallSheet("iphone");
       return;
     }
 
     const promptEvent = window.__dhtInstallPrompt;
-    if (platform === "android" && promptEvent && typeof promptEvent.prompt === "function") {
+    if (promptEvent && typeof promptEvent.prompt === "function") {
       promptEvent.prompt();
       const choice = await promptEvent.userChoice;
       window.__dhtInstallPrompt = null;
       if (choice.outcome === "accepted") {
-        setInstallStatus("Android app installed.");
+        setInstallStatus("App installed. Open DHT11 Monitor from your home screen.");
       }
       return;
     }
@@ -1172,7 +1138,14 @@
     const sheet = document.getElementById("installSheet");
     if (sheet) sheet.hidden = true;
   });
-  document.getElementById("iosShareBtn")?.addEventListener("click", shareToIphone);
+  document.getElementById("iosShareBtn")?.addEventListener("click", () => {
+    const title = document.getElementById("installTitle");
+    if (title && /Android/i.test(title.textContent || "")) {
+      downloadApp("android");
+      return;
+    }
+    startIphoneInstall();
+  });
   window.addEventListener("dht-install-ready", refreshInstallButtons);
   window.addEventListener("appinstalled", () => {
     window.__dhtInstallPrompt = null;

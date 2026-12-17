@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>FullScreen</key>
+      <true/>
+      <key>IsRemovable</key>
+      <true/>
+      <key>Label</key>
+      <string>DHT11 Monitor</string>
+      <key>PayloadDescription</key>
+      <string>Live temperature and humidity</string>
+      <key>PayloadDisplayName</key>
+      <string>DHT11 Monitor</string>
+      <key>PayloadIdentifier</key>
+      <string>com.rpcollege.dht11.webclip</string>
+      <key>PayloadOrganization</key>
+      <string>RP College</string>
+      <key>PayloadType</key>
+      <string>com.apple.webClip.managed</string>
+      <key>PayloadUUID</key>
+      <string>9D3F7B12-6C4E-4A90-B852-1C0D4E6F8A21</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>Precomposed</key>
+      <true/>
+      <key>URL</key>
+      <string>https://iot-environmental-monitoring-system.vercel.app/</string>
+      <key>Icon</key>
+      <data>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
+hQAAAABJRU5ErkJggg==</data>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Installs DHT11 Monitor on the iPhone Home Screen.</string>
+  <key>PayloadDisplayName</key>
+  <string>DHT11 Monitor</string>
+  <key>PayloadIdentifier</key>
+  <string>com.rpcollege.dht11.profile</string>
+  <key>PayloadOrganization</key>
+  <string>RP College</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>7C1E5A20-4B6D-4E8A-9F31-0A2B6C8D1E40</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>
