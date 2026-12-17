@@ -73,12 +73,6 @@
           </span>
           <span>Network</span>
         </button>
-        <button class="nav-item" data-view="hardware" type="button">
-          <span class="nav-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M9 3h6v2h3v14H6V5h3V3zm2 2v2h2V5h-2zm-3 4v8h8V9H8z"/></svg>
-          </span>
-          <span>Hardware</span>
-        </button>
         <button class="nav-item" data-view="records" type="button">
           <span class="nav-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6V3zm2 4h5v2H8V7zm0 4h8v2H8v-2zm0 4h8v2H8v-2z"/></svg>
@@ -278,15 +272,6 @@
             <div class="net-item"><i id="espDot"></i><div><span>ESP32 Device</span><strong id="espText">unknown</strong></div></div>
           </div>
           <p class="hint-block">ESP32 is offline if no MQTT data arrives for 15 seconds. Broker connected does not mean ESP32 is online.</p>
-        </section>
-
-        <section class="view" id="view-hardware" data-title="Hardware Status" hidden>
-          <div class="led-row big">
-            <div class="led"><span id="ledGreen"></span><small>Green LED<br>Wi-Fi + MQTT</small></div>
-            <div class="led"><span id="ledYellow"></span><small>Yellow LED<br>Temp Warning</small></div>
-            <div class="led"><span id="ledRed"></span><small>Red LED<br>Critical Temp</small></div>
-            <div class="led"><span id="ledBuzz" class="buzz"></span><small>Buzzer<br>Temp Alarm</small></div>
-          </div>
         </section>
 
         <section class="view" id="view-records" data-title="Sensor Records" hidden>

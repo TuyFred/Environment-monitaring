@@ -33,10 +33,6 @@
     wifiText: document.getElementById("wifiText"),
     mqttText: document.getElementById("mqttText"),
     espText: document.getElementById("espText"),
-    ledGreen: document.getElementById("ledGreen"),
-    ledYellow: document.getElementById("ledYellow"),
-    ledRed: document.getElementById("ledRed"),
-    ledBuzz: document.getElementById("ledBuzz"),
     historyBody: document.getElementById("historyBody"),
     alertList: document.getElementById("alertList"),
     brokerUrl: document.getElementById("brokerUrl"),
@@ -417,15 +413,6 @@
     pushChart(charts.humFull, label, value);
   }
 
-  function updateHardware(wifi, mqtt, level) {
-    const wifiOk = wifi === "connected";
-    const mqttOk = mqtt === "connected";
-    els.ledGreen.className = wifiOk && mqttOk ? "on-green" : "";
-    els.ledYellow.className = level === "WARNING" ? "on-yellow" : "";
-    els.ledRed.className = level === "CRITICAL" ? "on-red" : "";
-    els.ledBuzz.className = level === "CRITICAL" ? "buzz on-red" : "buzz";
-  }
-
   function setBanner(level, temp, now) {
     const banner = els.alertBannerPage;
     const title = els.alertTitlePage;
@@ -493,7 +480,6 @@
     state.previousLevel = level;
     savePreviousLevel();
 
-    updateHardware(wifi, mqttStatus, level);
     pushAllTemp(timeLabel, temp);
     pushAllHum(timeLabel, hum);
 
