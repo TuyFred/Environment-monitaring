@@ -410,6 +410,21 @@ html[data-theme="light"] .sidebar {
   white-space: pre-line;
 }
 
+.install-steps {
+  margin: 12px 0 14px;
+  padding-left: 1.2rem;
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.install-steps li + li { margin-top: 6px; }
+
+.install-card .pager-btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
 .theme-row {
   margin-top: 18px;
   display: flex;

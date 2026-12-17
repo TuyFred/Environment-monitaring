@@ -1,4 +1,4 @@
-const CACHE = "dht11-monitor-v2";
+const CACHE = "dht11-monitor-v3";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -16,10 +16,11 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
+  // iPhone home-screen apps must load a fresh page, not a cached copy.
+  if (request.mode === "navigate") return;
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.protocol === "ws:" || url.protocol === "wss:") return;
 
   event.respondWith(
     fetch(request)

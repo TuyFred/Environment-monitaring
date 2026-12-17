@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>MQTT Dashboard — SMART IoT Environment Monitoring</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -401,10 +401,12 @@
 
   <div class="install-sheet" id="installSheet" hidden>
     <div class="install-card" role="dialog" aria-labelledby="installTitle">
-      <img id="installIcon" src="icons/icon-192.png" alt="" width="64" height="64" />
+      <img id="installIcon" src="icons/apple-touch-icon.png" alt="" width="64" height="64" />
       <strong id="installTitle">Install DHT11 Monitor</strong>
+      <ol class="install-steps" id="installSteps"></ol>
       <p id="installHelp"></p>
-      <button class="primary-btn" id="closeInstallSheet" type="button">OK</button>
+      <button class="primary-btn" id="iosShareBtn" type="button" hidden>Add to iPhone</button>
+      <button class="pager-btn" id="closeInstallSheet" type="button">Close</button>
     </div>
   </div>
 

@@ -2,13 +2,20 @@
   "name": "DHT11 Environment Monitor",
   "short_name": "DHT11 Monitor",
   "description": "Live ESP32 DHT11 temperature and humidity monitor",
-  "start_url": "/",
+  "id": "/",
+  "start_url": "/?source=homescreen",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b1f3a",
   "theme_color": "#0d47a1",
   "icons": [
+    {
+      "src": "icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
