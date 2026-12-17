@@ -1035,6 +1035,90 @@
     if (document.visibilityState === "hidden") persistAll();
   });
 
+  function appIsInstalled() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  }
+
+  function phoneKind() {
+    const ua = navigator.userAgent || "";
+    if (/iphone|ipad|ipod/i.test(ua)) return "iphone";
+    if (/android/i.test(ua)) return "android";
+    return "desktop";
+  }
+
+  function installHelpText(platform) {
+    if (platform === "iphone") {
+      return "1. Open this page in Safari.\n2. Tap Share.\n3. Tap Add to Home Screen.\n4. Open the DHT11 icon. Live data works the same as the website.";
+    }
+    return "1. Open this page in Chrome.\n2. Tap Install, or open the menu and choose Install app.\n3. Open DHT11 Monitor from your home screen. Live data works the same as the website.";
+  }
+
+  function setInstallStatus(text) {
+    const el = document.getElementById("installStatus");
+    if (el) el.textContent = text;
+  }
+
+  function showInstallSheet(platform) {
+    const sheet = document.getElementById("installSheet");
+    const help = document.getElementById("installHelp");
+    const title = document.getElementById("installTitle");
+    if (title) title.textContent = platform === "iphone" ? "iPhone app" : "Android app";
+    if (help) help.textContent = installHelpText(platform);
+    if (sheet) sheet.hidden = false;
+  }
+
+  async function downloadApp(platform) {
+    if (appIsInstalled()) {
+      setInstallStatus("App is already installed. Open DHT11 Monitor from your home screen.");
+      return;
+    }
+
+    const promptEvent = window.__dhtInstallPrompt;
+    if (platform === "android" && promptEvent && typeof promptEvent.prompt === "function") {
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      window.__dhtInstallPrompt = null;
+      if (choice.outcome === "accepted") {
+        setInstallStatus("Android app installed.");
+      }
+      return;
+    }
+
+    showInstallSheet(platform);
+  }
+
+  function refreshInstallButtons() {
+    const kind = phoneKind();
+    document.querySelectorAll(".store-btn, .store-card").forEach((btn) => btn.classList.remove("active"));
+    if (kind === "android") {
+      document.getElementById("downloadAndroidBtn")?.classList.add("active");
+    }
+    if (kind === "iphone") {
+      document.getElementById("downloadIphoneBtn")?.classList.add("active");
+    }
+    if (appIsInstalled()) setInstallStatus("Installed. Open the app icon to use live data.");
+  }
+
+  document.getElementById("downloadAndroidBtn")?.addEventListener("click", () => downloadApp("android"));
+  document.getElementById("downloadIphoneBtn")?.addEventListener("click", () => downloadApp("iphone"));
+  document.getElementById("downloadAndroidSettings")?.addEventListener("click", () => downloadApp("android"));
+  document.getElementById("downloadIphoneSettings")?.addEventListener("click", () => downloadApp("iphone"));
+  document.getElementById("closeInstallSheet")?.addEventListener("click", () => {
+    const sheet = document.getElementById("installSheet");
+    if (sheet) sheet.hidden = true;
+  });
+  window.addEventListener("dht-install-ready", refreshInstallButtons);
+  window.addEventListener("appinstalled", () => {
+    window.__dhtInstallPrompt = null;
+    refreshInstallButtons();
+    setInstallStatus("App installed.");
+  });
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
+  refreshInstallButtons();
   showView("overview");
   connectMqtt();
   setInterval(watchdog, 1000);
